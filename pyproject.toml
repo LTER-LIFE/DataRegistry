@@ -47,4 +47,5 @@ dev = [
     "mkdocstrings",
     "mkdocstrings-python",
     "pymdown-extensions",
+    "ruff>=0.17.3",
 ]
