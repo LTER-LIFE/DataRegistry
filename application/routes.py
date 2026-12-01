@@ -3,32 +3,37 @@ import hashlib
 import io
 import json
 import logging
+import time
 import zipfile
 from datetime import date
+from urllib.parse import urljoin, urlparse
 
-import requests
-import traceback
-import time
-from urllib.parse import urlparse, urljoin
-
-from flask import render_template, Blueprint, flash, request, abort, redirect, session, url_for, send_file, jsonify
-
-from flask import current_app as app
-from flask_babel import _, lazy_gettext as _l
 import jwt
 import markupsafe
+import requests
 import shapely
+from flask import (
+    Blueprint,
+    abort,
+    flash,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    send_file,
+    session,
+    url_for,
+)
+from flask import current_app as app
+from flask_babel import _
+from flask_babel import lazy_gettext as _l
 
-from application import search_index, get_locale
-from application.authentication import valid_token, in_editor_group
+from application import get_locale, search_index
+from application.authentication import in_editor_group, valid_token
 from application.database import db_session
-from application.forms import DatasetForm, LlmForm
-from application.forms import DatasetForm, DatasetStagingForm
-from application.models import Agent, Keyword, Catalog, Checksum, DataService, Dataset, DataTheme, Distribution, \
-    LicenseDocument, MediaType, Location
+from application.forms import DatasetForm, DatasetStagingForm, LlmForm
+from application.models import Agent, Dataset, DatasetStaging
 from application.services import LlmMetadataService
-from application.models import AgentStaging, KeywordStaging, CatalogStaging, ChecksumStaging, DataServiceStaging, DatasetStaging, DataThemeStaging, DistributionStaging, \
-    LicenseDocumentStaging, MediaTypeStaging, LocationStaging
 
 # Blueprint Configuration
 # Here the static folder and the templates folder are annotated
@@ -37,6 +42,8 @@ url_prefix = f"{proxy_prefix}/".replace("//", "/") if proxy_prefix else "/"
 
 # Blueprint Configuration
 main_bp = Blueprint("main_bp", __name__, template_folder="templates", static_folder="static", url_prefix=url_prefix)
+
+logger = logging.getLogger(__name__)
 
 
 @main_bp.route('/')
@@ -60,7 +67,6 @@ def add_dataset(dataset_id=None):
 
     :return: rendered flask template from templates/add_dataset.html
     """
-    #
     try:
         name = None
         dataset_form = DatasetForm()
@@ -74,10 +80,10 @@ def add_dataset(dataset_id=None):
             if not dataset:
                 flash(f"{dataset_id} does not exist.", "error")
             if not is_logged_in():
-                flash(f"Please login to modify a dataset.", "error")
+                flash("Please login to modify a dataset.", "error")
                 return redirect(url_for("main_bp.login"))
             if not in_editor_group(session.get('access_token')):
-                flash(f"Please ask for editor access to an admin.", "error")
+                flash("Please ask for editor access to an admin.", "error")
                 return redirect(url_for("main_bp.home"))
             if request.url_rule.rule.find("delete") > -1:
                 db_session.delete(dataset)
@@ -108,7 +114,7 @@ def add_dataset(dataset_id=None):
         page = render_template('dataset_form.html', form=dataset_form, name=name, llm_form=llm_form, title='Register your dataset')
         return page
     except Exception as e:
-        logging.error(traceback.format_exc())
+        logger.exception("Failed to mutate dataset")
         abort(500, description="Failed to mutate dataset.", original_exception=e)
 
 @main_bp.route('/stageddatasets/edit/<dataset_id>', methods=['GET', 'POST'])
@@ -122,7 +128,6 @@ def stage_dataset(dataset_id=None):
 
     :return: rendered flask template from templates/add_dataset.html
     """
-    #
     try:
         name = None
         dataset_form = DatasetStagingForm()
@@ -136,10 +141,10 @@ def stage_dataset(dataset_id=None):
             if not dataset:
                 flash(f"{dataset_id} does not exist.", "error")
             if not is_logged_in():
-                flash(f"Please login to modify a dataset.", "error")
+                flash("Please login to modify a dataset.", "error")
                 return redirect(url_for("main_bp.login"))
             if not in_editor_group(session.get('access_token')):
-                flash(f"Please ask for editor access to an admin.", "error")
+                flash("Please ask for editor access to an admin.", "error")
                 return redirect(url_for("main_bp.home"))
             if request.url_rule.rule.find("delete") > -1:
                 db_session.delete(dataset)
@@ -171,7 +176,7 @@ def stage_dataset(dataset_id=None):
                                title=_('Register your dataset'))
         return page
     except Exception as e:
-        logging.error(traceback.format_exc())
+        logger.exception("Failed to mutate staged dataset")
         abort(500, description="Failed to mutate dataset.", original_exception=e)
 
 @main_bp.route('/dataset/from-ai/submit', methods=['POST'])
@@ -185,7 +190,7 @@ async def dataset_from_ai_submit():
             return jsonify({"job_id": job_id})
         return jsonify({"error": _l("Invalid form")}), 400
     except Exception as e:
-        logging.error(traceback.format_exc())
+        logger.exception("Something went wrong while submitting to the LLM service")
         return jsonify({"error": str(e)}), 500
 
 
@@ -197,7 +202,7 @@ async def dataset_from_ai_poll(job_id):
         status, data = await service.check_job(job_id)
         return jsonify({"status": status, "data": data})
     except Exception as e:
-        logging.error(traceback.format_exc())
+        logger.exception("Something went wrong while checking the status of an LLM job")
         return jsonify({"error": str(e)}), 500
 
 
@@ -231,7 +236,7 @@ async def dataset_from_ai():
         page = render_template('dataset_form.html', form=dataset_form, llm_form=llm_form, name=name, title=_l("Register your dataset"))
         return page
     except Exception as e:
-        logging.error(traceback.format_exc())
+        logger.exception(f"Failed to fetch LLM prefilled dataset for {llm_form.dataset_url.data}.")
         abort(500, description=f"Failed to fetch dataset for {llm_form.dataset_url.data}.", original_exception=e)
 
 
@@ -262,7 +267,7 @@ def datasets_detail(dataset_id):
     try:
         dataset = db_session.get(Dataset, dataset_id)
     except Exception as e:
-        logging.error(traceback.format_exc())
+        logger.exception("Failed to fetch dataset for detail page")
         abort(500, description="Failed to fetch dataset.", original_exception=e)
 
     if not dataset:
@@ -298,7 +303,7 @@ def stageddatasets(dataset_id=None):
         page = render_template('dataset_table.html', datasets=datasets_table, title="Staged datasets")
         return page
     except Exception as e:
-        logging.error(traceback.format_exc())
+        logger.exception("Failed to fetch staged datasets and render to table.")
         abort(500, description="Failed to fetch datasets and render to table.", original_exception=e)
 
 
@@ -322,7 +327,7 @@ def add_to_download_list(dataset_id):
             _('Dataset "%(title)s" added to the '
                 '%(link_start)sDownload list%(link_end)s',
                 title=dataset.title,
-                link_start='<a href="%s">' % url_for('main_bp.download_list'),
+                link_start='<a href="{}">'.format(url_for('main_bp.download_list')),
                 link_end='</a>'
             )
         ),
@@ -344,7 +349,7 @@ def remove_from_download_list(dataset_id):
             _('Dataset "%(title)s" removed from the '
               '%(link_start)sDownload list%(link_end)s',
               title=dataset.title,
-              link_start='<a href="%s">' % url_for('main_bp.download_list'),
+              link_start='<a href="{}">'.format(url_for('main_bp.download_list')),
               link_end='</a>'
             )
         ),
@@ -378,7 +383,7 @@ def export_download_list():
                     f.write(dataset_encoded)
                 toc_entries.append({'hash': dataset_hash, 'title': dataset.title})
             # Add CSV file to Zip archive
-            with zf.open("TOC.csv", "w") as csvf:
+            with zf.open("TOC.csv", "w") as csvf:  # noqa: SIM117
                 # ZipFile expects binary, while the CSV writer gives strings
                 with io.TextIOWrapper(csvf) as f:
                     writer = csv.DictWriter(f, fieldnames=toc_entries[0].keys())
@@ -427,7 +432,7 @@ def rebuild_index():
     start = time.time()
 
     db_datasets = db_session.query(Dataset).all()
-    db_duration = '{:f}'.format(time.time() - start)
+    db_duration = f'{time.time() - start:f}'
 
     database_datasets_stats =  {"total": len(db_datasets),
                              "duration": f"Fetched all full datasets in {db_duration}"}
@@ -435,7 +440,7 @@ def rebuild_index():
     start = time.time()
     indexed_datasets = search_index.rebuild_index(db_datasets)
 
-    idx_duration = '{:f}'.format(time.time() - start)
+    idx_duration = f'{time.time() - start:f}'
     index_datasets_stats =  {"total": len(indexed_datasets),
                              "duration": f"Indexing took {idx_duration}"}
 
@@ -446,17 +451,15 @@ def rebuild_index():
 @main_bp.route('/query', methods=['POST'])
 def query_index():
     """
-    Renders a form to show all datasets in a table form. When a dataset_id is given only one dataset is shown
+    Queries the elasticsearch index
 
-    :param dataset_id: The param dataset id can be used to Edit or Delete datasets
-
-    :return: rendered flask template from templates/dataset_table.html
+    :return: a json with the search results
     """
     try:
         query_obj = request.get_json()
 
 
-        if not query_obj == {}:
+        if query_obj != {}:
             query = search_index.build_es_query(query_obj)
             es_datasets = search_index.query(query)
         else:
@@ -483,7 +486,7 @@ def query_index():
 
         return jsonify(es_datasets.raw["hits"])
     except Exception as e:
-        logging.error(traceback.format_exc())
+        logger.exception("Failed to query elasticsearch")
         abort(500, description="Failed to query .", original_exception=e)
 
 
@@ -497,7 +500,7 @@ def dashboard():
     start = time.time()
 
     db_datasets_count = db_session.query(Dataset.dataset_id).count()
-    db_duration = '{:f}'.format(time.time() - start)
+    db_duration = f'{time.time() - start:f}'
 
     database_datasets_stats =  {"total": db_datasets_count,
                              "duration": db_duration}
@@ -522,7 +525,7 @@ def download_list_item_count():
     :rtype: dict
     """
     download_list = session.get("download_list", [])
-    return dict(download_list_item_count=len(download_list))
+    return {"download_list_item_count": len(download_list)}
 
 
 @main_bp.route('/login')
@@ -565,7 +568,7 @@ def authorized():
     access_token = requests.post(app.config['SURF_DOTWELLKNOWN_CONFIG']['token_endpoint'], data=token_params).json()
 
     if access_token is None:
-        logging.error("Error while getting access token")
+        logger.error("Error while getting access token")
         return "Error while getting access token"
     session['access_token'] = access_token
     return redirect(url_for("main_bp.home"))
@@ -632,11 +635,11 @@ def is_logged_in():
     :return:
     """
     if not session.get("access_token", None):
-        logging.info("Not logged in")
+        logger.info("Not logged in")
         return False
     else:
         if session["access_token"].get("error", None):
-            logging.error(session["access_token"])
+            logger.error(session["access_token"])
             return False
 
         token_extract = jwt.decode(session["access_token"]["access_token"], algorithms=["ES256"],
@@ -654,9 +657,9 @@ def _geojson_dump(dataset):
     geometry = dataset_spatial_coverage.pop('geometry', {})
     geometry = _drop_geometry_collection(geometry)
     properties = {**dataset_, **dataset_spatial_coverage}
-    return json.dumps(dict(type="Feature",
-                           geometry=geometry,
-                           properties=properties),
+    return json.dumps({"type": "Feature",
+                           "geometry": geometry,
+                           "properties": properties},
                       sort_keys=True)
 
 

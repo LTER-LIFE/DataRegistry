@@ -1,22 +1,27 @@
-#!/usr/bin/python
-# Title: forms.py
-# Date start: 21/05/2024
-# By: SanderV
-# Use(s):
-# Import(s):
 import re
 from datetime import datetime
+
+from dateutil import parser as date_parser
 from flask import request
 from flask_babel import lazy_gettext as _l
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileField
-from dateutil import parser as date_parser
-from wtforms import StringField, SelectField, RadioField
+from wtforms import RadioField, SelectField, StringField
 from wtforms.fields.simple import SubmitField, TextAreaField
-from wtforms.validators import DataRequired, AnyOf, ValidationError
+from wtforms.validators import AnyOf, DataRequired, ValidationError
 
-from application.models import Dataset, Agent, Location, LicenseDocument, Keyword
-from application.models import DatasetStaging, AgentStaging, LocationStaging, LicenseDocumentStaging, KeywordStaging
+from application.models import (
+    Agent,
+    AgentStaging,
+    Dataset,
+    DatasetStaging,
+    Keyword,
+    KeywordStaging,
+    LicenseDocument,
+    LicenseDocumentStaging,
+    Location,
+    LocationStaging,
+)
 
 
 def parse_times(time_string):
@@ -64,7 +69,7 @@ def parse_times(time_string):
     except (ValueError, OverflowError, TypeError):
         return None
 
-class RequiredOr(object):
+class RequiredOr:
     """
     a validator which makes a field required if
     another field is set and has a truthy value
@@ -90,9 +95,8 @@ class RequiredOr(object):
             if bool(other_field.data) is False and bool(field.data) is False:
                 raise ValidationError(self.message)
         else:
-            if bool(field.data) is not None and other_field is not None:
-                if bool(other_field.data) is True and bool(field.data) is True:
-                    raise ValidationError(self.message)
+            if bool(field.data) is not None and other_field is not None and bool(other_field.data) is True and bool(field.data) is True:
+                raise ValidationError(self.message)
 
 
 class DatasetForm(FlaskForm):

@@ -1,8 +1,12 @@
+import logging
 import sys
+
 from elasticsearch import Elasticsearch
 from shapely.wkt import loads as wkt_loads
 
 from config import Config
+
+logger = logging.getLogger(__name__)
 
 # Optional: Create the index with a mapping
 # This helps Elasticsearch understand your data types for better search and analysis
@@ -230,7 +234,7 @@ def build_es_query(filters):
 
     # WKT Geo Search
     wkt_string = filters.get('spatial_coverage')
-    if wkt_string and not wkt_string == "GEOMETRYCOLLECTION EMPTY":
+    if wkt_string and wkt_string != "GEOMETRYCOLLECTION EMPTY":
         try:
             geojson_shape = convert_wkt_to_geojson(wkt_string)
             must_clauses.append({
@@ -241,8 +245,8 @@ def build_es_query(filters):
                     }
                 }
             })
-        except Exception as e:
-            print(f"Error converting WKT for query: {e}")
+        except Exception:
+            logger.exception("Error converting WKT for query")
             # Do not add the geo filter if conversion fails
 
     query_body = {
@@ -280,7 +284,7 @@ def convert_wkt_to_geojson(wkt_string):
 
         return geojson_mapping
 
-    except Exception as e:
-        print(f"Error converting WKT to GeoJSON: {e}")
+    except Exception:
+        logger.exception("Error converting WKT to GeoJSON")
         # Return an empty geometry to prevent the query from failing
         return {"type": "GeometryCollection", "geometries": []}

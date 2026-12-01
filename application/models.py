@@ -19,17 +19,29 @@ import zipfile
 from datetime import datetime
 
 import geopandas as gpd
+import shapely
 from flask import url_for
 from geoalchemy2 import Geometry
-import shapely
 from shapely.geometry import box, shape
 from shapely.geometry.collection import GeometryCollection
 from shapely.validation import explain_validity
-from sqlalchemy import Column, String, Integer, Text, DateTime, ForeignKey, or_, and_, Boolean
+from sqlalchemy import (
+    Boolean,
+    Column,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    and_,
+    or_,
+)
 from sqlalchemy.orm import relationship
 from sqlalchemy.testing.schema import Table
 
 from application.database import Base, db_session
+
+logger = logging.getLogger(__name__)
 
 metadata = Base.metadata
 
@@ -1310,23 +1322,23 @@ class Location(Base):
             if geometry:
                 try:
                     geometry_shape = shapely.from_wkt(geometry)
-                except Exception as e:
-                    logging.error(f"Error: parsing WKT in add_or_update_location: {e} - {geometry}")
+                except Exception:
+                    logger.exception(f"Error: parsing WKT in add_or_update_location {geometry}")
                     return None
 
                 if not geometry_shape.is_valid:
-                    logging.warn(
+                    logger.warning(
                         f"Warning: Geometry is invalid ({geometry_shape.geom_type}). Attempting to fix. Reason: "
                         f"{explain_validity(geometry_shape)}")
                     try:
                         geometry_shape = shapely.make_valid(geometry_shape)
 
-                    except Exception as e:
-                        logging.error(f"Error: during geometry buffering/fix: {e}")
+                    except Exception:
+                        logger.exception("Error: during geometry buffering/fix")
                         return None
 
                 if not geometry_shape.is_valid:
-                    logging.error(
+                    logger.error(
                         "Error: Geometry still invalid after make_valid. This might lead to indexing issues.")
                     return None
 
@@ -1359,7 +1371,6 @@ class Location(Base):
         """
         try:
             zipfile_ob = zipfile.ZipFile(shapefile)
-            tmpdirname = None
             with tempfile.TemporaryDirectory() as tmpdirname:
                 shape_files = []
                 for zipped_shape_file in zipfile_ob.filelist:
@@ -1369,6 +1380,7 @@ class Location(Base):
                             f.write(zipfile_ob.read(zipped_shape_file.filename))
                             shape_files.append(extracted_shape_file)
 
+                # ruff: ignore[RUF015] - because .shp is not necessarily the first element
                 shape_file = [shp for shp in shape_files if shp.endswith(".shp")][0]
 
                 shape_dataframe = gpd.read_file(shape_file)
@@ -1397,7 +1409,7 @@ class Location(Base):
         :return:
         """
         shape_return = None
-        if field in self.__dict__.keys():
+        if field in self.__dict__.keys(): # noqa: SIM118
             wkb_value = str(self.__dict__.get(field, "POLYGON EMPTY"))
             if wkb_value == 'None':
                 spatial_coverage_wkb = shapely.GeometryCollection()
@@ -1472,8 +1484,8 @@ class LocationStaging(Base):
             if geometry:
                 try:
                     geometry_shape = shapely.from_wkt(geometry)
-                except Exception as e:
-                    print(f"Error parsing WKT in add_or_update_location: {e} - {geometry}")
+                except Exception:
+                    logger.exception(f"Error parsing WKT in add_or_update_location {geometry}")
                     return None
 
                 # --- CRITICAL VALIDITY CHECK AND FIX ---
@@ -1488,8 +1500,8 @@ class LocationStaging(Base):
                         if not geometry_shape.is_valid:
                             print(
                                 "Warning: Geometry still invalid after buffer(0). This might lead to indexing issues.")
-                    except Exception as e:
-                        print(f"Error during geometry buffering/fix: {e}")
+                    except Exception:
+                        logger.exception("Error during geometry buffering/fix")
                         return None  # Indicate failure if fix also fails
 
                 # Make sure (Multi)Polygon geometries are compliant with GeoJSON winding order
@@ -1520,7 +1532,6 @@ class LocationStaging(Base):
         """
         try:
             zipfile_ob = zipfile.ZipFile(shapefile)
-            tmpdirname = None
             with tempfile.TemporaryDirectory() as tmpdirname:
                 shape_files = []
                 for zipped_shape_file in zipfile_ob.filelist:
@@ -1530,6 +1541,7 @@ class LocationStaging(Base):
                             f.write(zipfile_ob.read(zipped_shape_file.filename))
                             shape_files.append(extracted_shape_file)
 
+                # ruff: ignore[RUF015] - because .shp is not necessarily the first element
                 shape_file = [shp for shp in shape_files if shp.endswith(".shp")][0]
 
                 shape_dataframe = gpd.read_file(shape_file)
@@ -1558,7 +1570,7 @@ class LocationStaging(Base):
         :return:
         """
         shape_return = None
-        if field in self.__dict__.keys():
+        if field in self.__dict__.keys(): #noqa: SIM118
             wkb_value = str(self.__dict__.get(field, "POLYGON EMPTY"))
             if wkb_value == 'None':
                 spatial_coverage_wkb = GeometryCollection()

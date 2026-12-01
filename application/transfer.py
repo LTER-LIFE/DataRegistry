@@ -2,13 +2,23 @@
 Logic to transfer data from staging to main database, including transfer of relations
 """
 
-from application.database import Base, db_session
-
-from application.models import Agent, Keyword, Catalog, Checksum, DataService, Dataset, DataTheme, Distribution, \
-    LicenseDocument, MediaType, Location
-from application.models import AgentStaging, KeywordStaging, CatalogStaging, ChecksumStaging, DataServiceStaging, DatasetStaging, DataThemeStaging, DistributionStaging, \
-    LicenseDocumentStaging, MediaTypeStaging, LocationStaging
-
+from application.database import db_session
+from application.models import (
+    Agent,
+    AgentStaging,
+    Catalog,
+    CatalogStaging,
+    Dataset,
+    DatasetStaging,
+    DataTheme,
+    DataThemeStaging,
+    Keyword,
+    KeywordStaging,
+    LicenseDocument,
+    LicenseDocumentStaging,
+    Location,
+    LocationStaging,
+)
 
 """
 Transfer entity catalogs from staging to main tables avoiding dupicates.

@@ -1,18 +1,16 @@
+import logging
 from os import environ
 
 from flask import Flask, session
 from flask_babel import Babel
-from werkzeug.middleware.proxy_fix import ProxyFix
-
-from application.database import validate_db 
-from application.search_index import validate_index
-from config import Config
+from flask_jwt_extended import JWTManager
 from flask_login import LoginManager
 from flask_session import Session
-from flask_jwt_extended import JWTManager
+from werkzeug.middleware.proxy_fix import ProxyFix
 
-
-import logging
+from application.database import validate_db
+from application.search_index import validate_index
+from config import Config
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(encoding='utf-8', level=logging.DEBUG)
@@ -50,9 +48,8 @@ def create_app():
         login_manager.login_view = 'main_bp.login'
         app.login_manager = login_manager
 
-        from application import models
-        from application import routes
-        from application.admin import admin
+        from application import models, routes  # noqa: F401 - these are needed to register functionalities
+        from application.admin import admin  # noqa: F401 - these are needed to register functionalities
 
         app.register_blueprint(blueprint=routes.main_bp, url_prefix=url_prefix)
         app.jwt = JWTManager(app)

@@ -1,8 +1,11 @@
 import asyncio
 import logging
+
 import httpx
-from flask import config
+
 from config import Config
+
+logger = logging.getLogger(__name__)
 
 
 class LlmMetadataService:
@@ -37,7 +40,7 @@ class LlmMetadataService:
             status = data.get("status")
 
             if status == "success":
-                logging.info(f"Job {job_id} completed successfully.")
+                logger.info(f"Job {job_id} completed successfully.")
                 result_res = await client.get(f"{self.base_url}/jobs/{job_id}/result", headers=headers)
                 result_res.raise_for_status()
                 return status, result_res.json()
@@ -55,9 +58,9 @@ class LlmMetadataService:
                 return data
 
             if status.find("fail") > -1:
-                raise Exception(f"AI Job failed.")
+                raise Exception("AI Job failed.")  # noqa: TRY002
 
-            logging.info(f"Job {job_id} is {status}...")
+            logger.info(f"Job {job_id} is {status}...")
             await asyncio.sleep(2)
 
-        raise Exception("Timed out waiting for AI metadata.")
+        raise Exception("Timed out waiting for AI metadata.")  # noqa: TRY002

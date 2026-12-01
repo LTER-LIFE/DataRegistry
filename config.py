@@ -4,6 +4,7 @@ import json
 import os
 import re
 from os import environ, urandom
+from typing import ClassVar
 
 import requests
 
@@ -24,8 +25,8 @@ def get_code_challenge():
     return code_verifier, code_challenge
 
 
-class Config(object):
-    LANGUAGES = ['en', 'nl']
+class Config:
+    LANGUAGES: ClassVar[list[str]] = ['en', 'nl']
     BABEL_DEFAULT_LOCALE = 'en'
 
     LLM_API_KEY = environ.get('LLM_API_KEY', 'none')
@@ -60,6 +61,6 @@ class Config(object):
     ELASTIC_CA_CERT = environ.get("ELASTIC_CA_CERT", "/app/certs/ca/ca.crt")
     ELASTIC_USER = environ.get("ELASTIC_USER")
     ELASTIC_PASSWORD = environ.get("ELASTIC_PASSWORD")
-    ELASTIC_VERIFY_CERTS = environ.get("ELASTIC_VERIFY_CERTS", True)
+    ELASTIC_VERIFY_CERTS = environ.get("ELASTIC_VERIFY_CERTS", "True")
     ELASTIC_INDEX_NAME = environ.get("ELASTIC_INDEX_NAME", "dataset")
-    ELASTIC_MAX_RESULTS = environ.get("ELASTIC_MAX_RESULTS", 1000)
+    ELASTIC_MAX_RESULTS = environ.get("ELASTIC_MAX_RESULTS", "1000")

@@ -2,30 +2,28 @@
 Custom admin views for flask admin to be used in approval
 
 """
-from flask import Flask, redirect, url_for, flash
-from flask import current_app as app
-from flask_admin import Admin, expose
-from flask_admin.contrib.sqla import ModelView
-from flask_admin.actions import action
-from markupsafe import Markup
-from datetime import datetime
+import typing
 
-from application.database import Base, db_session
+from flask import current_app as app
+from flask import flash, redirect, url_for
+from flask_admin import Admin, expose
+from flask_admin.actions import action
+from flask_admin.contrib.sqla import ModelView
+from markupsafe import Markup
+
 from application.approval import approve_staged_dataset
- 
-from application.models import Agent, Keyword, Catalog, Checksum, DataService, Dataset, DataTheme, Distribution, \
-    LicenseDocument, MediaType, Location
-from application.models import AgentStaging, KeywordStaging, CatalogStaging, ChecksumStaging, DataServiceStaging, DatasetStaging, DataThemeStaging, DistributionStaging, \
-    LicenseDocumentStaging, MediaTypeStaging, LocationStaging
+from application.database import db_session
+from application.models import Dataset, DatasetStaging
+
 
 class DatasetStagingAdmin(ModelView):
     can_create=False
     can_edit=True
     can_delete=True
 
-    column_list = ["dataset_id", "title", "creator_id","is_approved","description","actions"]
-    column_filters = ["is_approved", "creator_id"]
-    column_searchable_list = ["dataset_id","title","description"]
+    column_list: typing.Collection[str] = ["dataset_id", "title", "creator_id","is_approved","description","actions"]
+    column_filters: typing.Collection[str] = ["is_approved", "creator_id"]
+    column_searchable_list: typing.Collection[str] = ["dataset_id","title","description"]
 
     def _actions_formatter(self, context, model, name):
         buttons = []
@@ -34,7 +32,7 @@ class DatasetStagingAdmin(ModelView):
             buttons.append(f'<a class="btn btn-sm btn-success" href="{approve_url}">Approve</a>')
         return Markup("&nbsp;".join(buttons))
 
-    column_formatters = {
+    column_formatters: typing.Collection[str] = {
         "actions": _actions_formatter,
     }
 

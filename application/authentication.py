@@ -2,7 +2,10 @@ import logging
 from datetime import datetime
 
 import requests
+
 from config import Config
+
+logger = logging.getLogger(__name__)
 
 
 def valid_token(token):
@@ -19,7 +22,7 @@ def valid_token(token):
         if not token:
             return False
         if token.get("error"):
-            logging.warning(f"login failed: {token.get('error_description')}")
+            logger.warning(f"login failed: {token.get('error_description')}")
             return False
         if datetime.fromtimestamp(token.get("exp")) < datetime.now():
             return False
@@ -27,8 +30,8 @@ def valid_token(token):
             return False
         if token.get("client_id") != Config.SURF_CLIENT_ID:
             return False
-    except Exception as e:
-        logging.warning(f"login failed: {token} with {e}")
+    except Exception:
+        logger.exception(f"login failed with {token}")
         return False
 
     return True

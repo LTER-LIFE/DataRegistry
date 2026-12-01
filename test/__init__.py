@@ -3,7 +3,7 @@ import unittest
 from test.db import init_db, remove_tables
 
 
-class TestResult(object):
+class TestResult:
     def startTestRun(self):
         init_db()
 
@@ -13,5 +13,5 @@ class TestResult(object):
         remove_tables()
 
 
-setattr(unittest.TestResult, 'startTestRun', TestResult.startTestRun)
-setattr(unittest.TestResult, 'stopTestRun', TestResult.stopTestRun)
+unittest.TestResult.startTestRun = TestResult.startTestRun
+unittest.TestResult.stopTestRun = TestResult.stopTestRun

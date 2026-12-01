@@ -1,10 +1,10 @@
 import os
+import unittest
+
 from sqlalchemy.testing import eq_
 
 from application.database import db_session
 from application.models import Dataset, Location
-import unittest
-
 from test.base_test_case import BaseTestCase
 from test.db import engine
 from test.mock_objects import MockObjects

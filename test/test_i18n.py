@@ -1,5 +1,5 @@
-from flask import session, url_for
 import flask_babel as babel
+from flask import session, url_for
 
 from test.base_test_case import BaseTestCase
 

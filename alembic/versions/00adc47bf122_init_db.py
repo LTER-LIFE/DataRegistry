@@ -5,17 +5,18 @@ Revises:
 Create Date: 2025-03-18 10:12:56.572179
 
 """
-from typing import Sequence, Union
+from collections.abc import Sequence
 
-from alembic import op
 import sqlalchemy as sa
 from geoalchemy2 import Geometry
 
+from alembic import op
+
 # revision identifiers, used by Alembic.
 revision: str = '00adc47bf122'
-down_revision: Union[str, None] = None
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | None = None
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 
 

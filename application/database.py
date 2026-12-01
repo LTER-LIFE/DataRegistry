@@ -2,7 +2,7 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import scoped_session, sessionmaker
 
-from application.search_index import index_document, delete_document
+from application.search_index import delete_document, index_document
 from config import Config
 
 engine = create_engine(Config.SQLALCHEMY_DATABASE_URI,

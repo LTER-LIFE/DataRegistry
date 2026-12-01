@@ -1,12 +1,19 @@
-from datetime import datetime, timedelta
 import random
 
 import shapely
+from faker import Faker  # Used for generating realistic-looking data
 from shapely.geometry.collection import GeometryCollection
 from shapely.geometry.polygon import Polygon
 
-from application.models import LicenseDocument, Location, Agent, Dataset, Keyword, Catalog, DataTheme
-from faker import Faker # Used for generating realistic-looking data
+from application.models import (
+    Agent,
+    Catalog,
+    Dataset,
+    DataTheme,
+    Keyword,
+    LicenseDocument,
+    Location,
+)
 
 # Initialize Faker for generating mock data
 fake = Faker()
@@ -141,15 +148,14 @@ class DBSessionMock:
     :vartype _catalogs: dict
     """
 
-    _agents = {} # To store mock agents by mbox
-    _locations = {} # To store mock locations by geometry WKT
-    _keywords = {} # To store mock keywords by name
-    _datatypes = {} # To store mock datatypes by name
-    _licenses = {} # To store mock licenses by code
-    _catalogs = {} # To store mock catalogs by name
-
     def __init__(self):
         self._current_query_cls = None
+        self._agents = {}  # To store mock agents by mbox
+        self._locations = {}  # To store mock locations by geometry WKT
+        self._keywords = {}  # To store mock keywords by name
+        self._datatypes = {}  # To store mock datatypes by name
+        self._licenses = {}  # To store mock licenses by code
+        self._catalogs = {}  # To store mock catalogs by name
 
     def query(self, cls):
         """
@@ -263,7 +269,7 @@ class DBSessionMock:
 
         In this mock, this method does nothing.
         """
-        pass # No actual commit in mock
+        # No actual commit in mock
 
     def flush(self):
         """
@@ -271,6 +277,6 @@ class DBSessionMock:
 
         In this mock, this method does nothing.
         """
-        pass # No actual flush in mock
+        # No actual flush in mock
 
 

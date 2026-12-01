@@ -6,13 +6,11 @@ These functions support the  approval workflows for user provided datasets
 """
 
 
-from application.database import Base, db_session
-from application.models import Agent, Keyword, Catalog, Checksum, DataService, Dataset, DataTheme, Distribution, \
-    LicenseDocument, MediaType, Location
-from application.models import AgentStaging, KeywordStaging, CatalogStaging, ChecksumStaging, DataServiceStaging, DatasetStaging, DataThemeStaging, DistributionStaging, \
-    LicenseDocumentStaging, MediaTypeStaging, LocationStaging
+import datetime
+
+from application.database import db_session
+from application.models import Dataset, DatasetStaging
 from application.transfer import transfer_dataset
-from datetime import datetime
 
 
 def approve_staged_dataset(session: db_session, dataset_id: int) -> Dataset:
@@ -25,7 +23,7 @@ def approve_staged_dataset(session: db_session, dataset_id: int) -> Dataset:
     dataset = transfer_dataset(session, stageddataset)
     
     stageddataset.is_approved = True
-    stageddataset.approved_at = datetime.utcnow()
+    stageddataset.approved_at = datetime.datetime.now(tz=datetime.UTC)
     session.commit()
     print(f"Migrated staged dataset {stageddataset.dataset_id} to database as {dataset.dataset_id}")
 

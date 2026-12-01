@@ -1,10 +1,9 @@
 from flask import url_for
 
 from application.database import db_session
-
 from test.base_test_case import BaseTestCase
-from test.db import engine
 from test.capture_templates import captured_templates
+from test.db import engine
 from test.mock_objects import MockObjects
 
 
@@ -31,30 +30,28 @@ class TestDatasetRoutes(BaseTestCase):
         self.connection.close()
 
     def test_datasets_overview(self):
-        with captured_templates(self.app) as templates:
-            with self.app.app_context():
-                response = self.client.get(url_for('main_bp.datasets'))
-                assert response.status_code == 200
-                template, context = templates[0]
-                assert template.name == 'dataset_table.html'
+        with captured_templates(self.app) as templates, self.app.app_context():
+            response = self.client.get(url_for('main_bp.datasets'))
+            assert response.status_code == 200
+            template, _context = templates[0]
+            assert template.name == 'dataset_table.html'
 
     def test_dataset_detail_200(self):
-        with captured_templates(self.app) as templates:
-            with self.app.app_context():
-                dataset = self.mock_objects.create_mock_dataset("forestry")
+        with captured_templates(self.app) as templates, self.app.app_context():
+            dataset = self.mock_objects.create_mock_dataset("forestry")
 
-                response = self.client.get(
-                    url_for(
-                        'main_bp.datasets_detail',
-                        dataset_id=dataset.dataset_id
-                    )
+            response = self.client.get(
+                url_for(
+                    'main_bp.datasets_detail',
+                    dataset_id=dataset.dataset_id
                 )
+            )
 
-                assert response.status_code == 200
-                template, context = templates[0]
-                assert template.name == 'dataset_detail.html'
-                assert context['title'] == dataset.title
-                self.assertEqual(context['dataset']['dataset_id'], dataset.dataset_id)
+            assert response.status_code == 200
+            template, context = templates[0]
+            assert template.name == 'dataset_detail.html'
+            assert context['title'] == dataset.title
+            self.assertEqual(context['dataset']['dataset_id'], dataset.dataset_id)
 
     def test_dataset_detail_non_existing_id(self):
         with self.app.app_context():
