@@ -1,6 +1,6 @@
 from os import environ
 
-bind = f"{environ.get("GUNICORN_HOST", "0.0.0.0")}:{environ.get("PORT", "8000")}"
+bind = f"{environ.get('GUNICORN_HOST', '0.0.0.0')}:{environ.get('PORT', '8000')}"
 
 worker_class = environ.get("GUNICORN_WORKER_CLASS", "gthread")
 workers = int(environ.get("GUNICORN_WORKERS", "2"))

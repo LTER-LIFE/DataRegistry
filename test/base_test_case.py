@@ -8,9 +8,11 @@ class BaseTestCase(unittest.TestCase):
     def setUpClass(cls):
         # setup test client
         cls.app = create_app()
-        cls.app.config.update({
-            "SERVER_NAME": "localhost.dev",
-            "TESTING": True,
-        })
+        cls.app.config.update(
+            {
+                "SERVER_NAME": "localhost.dev",
+                "TESTING": True,
+            }
+        )
 
         cls.client = cls.app.test_client()

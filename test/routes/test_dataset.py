@@ -8,12 +8,13 @@ from test.mock_objects import MockObjects
 
 
 class TestDatasetRoutes(BaseTestCase):
-
     def setUp(self):
         # Setup database sessions and connections
         self.connection = engine.connect()
         self.transaction = self.connection.begin()
-        db_session.configure(bind=self.connection, join_transaction_mode="create_savepoint")
+        db_session.configure(
+            bind=self.connection, join_transaction_mode="create_savepoint"
+        )
 
         self.mock_objects = MockObjects(db_session=db_session)
 
@@ -31,27 +32,24 @@ class TestDatasetRoutes(BaseTestCase):
 
     def test_datasets_overview(self):
         with captured_templates(self.app) as templates, self.app.app_context():
-            response = self.client.get(url_for('main_bp.datasets'))
+            response = self.client.get(url_for("main_bp.datasets"))
             assert response.status_code == 200
             template, _context = templates[0]
-            assert template.name == 'dataset_table.html'
+            assert template.name == "dataset_table.html"
 
     def test_dataset_detail_200(self):
         with captured_templates(self.app) as templates, self.app.app_context():
             dataset = self.mock_objects.create_mock_dataset("forestry")
 
             response = self.client.get(
-                url_for(
-                    'main_bp.datasets_detail',
-                    dataset_id=dataset.dataset_id
-                )
+                url_for("main_bp.datasets_detail", dataset_id=dataset.dataset_id)
             )
 
             assert response.status_code == 200
             template, context = templates[0]
-            assert template.name == 'dataset_detail.html'
-            assert context['title'] == dataset.title
-            self.assertEqual(context['dataset']['dataset_id'], dataset.dataset_id)
+            assert template.name == "dataset_detail.html"
+            assert context["title"] == dataset.title
+            self.assertEqual(context["dataset"]["dataset_id"], dataset.dataset_id)
 
     def test_dataset_detail_non_existing_id(self):
         with self.app.app_context():
@@ -60,7 +58,7 @@ class TestDatasetRoutes(BaseTestCase):
             dataset_id = dataset.dataset_id + 10
 
             response = self.client.get(
-                url_for('main_bp.datasets_detail', dataset_id=dataset_id)
+                url_for("main_bp.datasets_detail", dataset_id=dataset_id)
             )
 
             assert response.status_code == 404
@@ -70,10 +68,10 @@ class TestDatasetRoutes(BaseTestCase):
             dataset = self.mock_objects.create_mock_dataset("invalid_id")
 
             base_url = url_for(
-                'main_bp.datasets_detail',
+                "main_bp.datasets_detail",
                 dataset_id=dataset.dataset_id,
             )
 
-            response = self.client.get(base_url + 'ab')
+            response = self.client.get(base_url + "ab")
 
             assert response.status_code == 404

@@ -4,10 +4,13 @@ from sqlalchemy_utils import create_database, database_exists
 from application.models import metadata
 from config import Config
 
-DB_NAME = 'ecosearchengine_test'
+DB_NAME = "ecosearchengine_test"
 
-SQLALCHEMY_DATABASE_URI = f"postgresql://{Config.DB_USER}:{Config.DB_PWD}@{Config.DB_HOST}/{DB_NAME}"
+SQLALCHEMY_DATABASE_URI = (
+    f"postgresql://{Config.DB_USER}:{Config.DB_PWD}@{Config.DB_HOST}/{DB_NAME}"
+)
 engine = create_engine(SQLALCHEMY_DATABASE_URI)
+
 
 def init_db():
     if not database_exists(engine.url):

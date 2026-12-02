@@ -2,6 +2,7 @@
 Custom admin views for flask admin to be used in approval
 
 """
+
 import typing
 
 from flask import current_app as app
@@ -17,26 +18,38 @@ from application.models import Dataset, DatasetStaging
 
 
 class DatasetStagingAdmin(ModelView):
-    can_create=False
-    can_edit=True
-    can_delete=True
+    can_create = False
+    can_edit = True
+    can_delete = True
 
-    column_list: typing.Collection[str] = ["dataset_id", "title", "creator_id","is_approved","description","actions"]
+    column_list: typing.Collection[str] = [
+        "dataset_id",
+        "title",
+        "creator_id",
+        "is_approved",
+        "description",
+        "actions",
+    ]
     column_filters: typing.Collection[str] = ["is_approved", "creator_id"]
-    column_searchable_list: typing.Collection[str] = ["dataset_id","title","description"]
+    column_searchable_list: typing.Collection[str] = [
+        "dataset_id",
+        "title",
+        "description",
+    ]
 
     def _actions_formatter(self, context, model, name):
         buttons = []
         if not model.is_approved:
             approve_url = url_for(".approve_view", id=model.dataset_id)
-            buttons.append(f'<a class="btn btn-sm btn-success" href="{approve_url}">Approve</a>')
+            buttons.append(
+                f'<a class="btn btn-sm btn-success" href="{approve_url}">Approve</a>'
+            )
         return Markup("&nbsp;".join(buttons))
 
     column_formatters: typing.Collection[str] = {
         "actions": _actions_formatter,
     }
 
-    
     @expose("/approve/<int:id>")
     def approve_view(self, id):
         entry = self.session.get(DatasetStaging, id)
@@ -47,19 +60,16 @@ class DatasetStagingAdmin(ModelView):
         approve_staged_dataset(self.session, entry.dataset_id)
         flash(f"Approved dataset '{entry.title}'.", "success")
         return redirect(url_for(".index_view"))
-    """
 
-    """
-    @action("approve","Approve Selected","Approve and ingest selected datasets?")
-    def action_approve(self,ids):
+    @action("approve", "Approve Selected", "Approve and ingest selected datasets?")
+    def action_approve(self, ids):
         for id_ in ids:
             approve_staged_dataset(self.session, id_)
         flash(f"Approved {len(ids)} datasets.")
-    
 
-admin = Admin(app, name='Staged Dataset admin')
+
+admin = Admin(app, name="Staged Dataset admin")
 
 admin.add_view(ModelView(Dataset, db_session, category="Main database"))
 
 admin.add_view(DatasetStagingAdmin(DatasetStaging, db_session, category="Staging"))
-

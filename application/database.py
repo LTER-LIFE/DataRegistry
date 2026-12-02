@@ -5,11 +5,9 @@ from sqlalchemy.orm import scoped_session, sessionmaker
 from application.search_index import delete_document, index_document
 from config import Config
 
-engine = create_engine(Config.SQLALCHEMY_DATABASE_URI,
-                       echo=True, pool_pre_ping=True)
+engine = create_engine(Config.SQLALCHEMY_DATABASE_URI, echo=True, pool_pre_ping=True)
 
-db_session = scoped_session(sessionmaker(autoflush=True,
-                                         bind=engine))
+db_session = scoped_session(sessionmaker(autoflush=True, bind=engine))
 Base = declarative_base()
 Base.query = db_session.query_property()
 
@@ -25,12 +23,14 @@ def validate_db(app):
     Parameters:
         app (Flask): The Flask application instance.
     """
+
     @app.teardown_appcontext
     def remove_session(exception=None):
         """
         Register teardown to clean up session
         """
         db_session.remove()
+
 
 @event.listens_for(db_session, "after_flush")
 def after_flush(session, flush_context):

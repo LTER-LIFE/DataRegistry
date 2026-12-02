@@ -21,7 +21,7 @@ class LlmMetadataService:
             res = await client.post(
                 f"{self.base_url}/jobs/",
                 json={"model": self.llm_model, "url": target_url},
-                headers=headers
+                headers=headers,
             )
             res.raise_for_status()
             return res.json().get("job_id")
@@ -41,7 +41,9 @@ class LlmMetadataService:
 
             if status == "success":
                 logger.info(f"Job {job_id} completed successfully.")
-                result_res = await client.get(f"{self.base_url}/jobs/{job_id}/result", headers=headers)
+                result_res = await client.get(
+                    f"{self.base_url}/jobs/{job_id}/result", headers=headers
+                )
                 result_res.raise_for_status()
                 return status, result_res.json()
 

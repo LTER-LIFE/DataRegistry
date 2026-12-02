@@ -11,7 +11,6 @@ from test.mock_objects import MockObjects
 
 
 class TestDataset(BaseTestCase):
-
     def setUp(self):
         """
         Setup database sessions and connections
@@ -20,7 +19,9 @@ class TestDataset(BaseTestCase):
 
         self.transaction = self.connection.begin()
 
-        db_session.configure(bind=self.connection, join_transaction_mode="create_savepoint")
+        db_session.configure(
+            bind=self.connection, join_transaction_mode="create_savepoint"
+        )
 
         self.mock_objects = MockObjects(db_session=db_session)
 
@@ -75,5 +76,5 @@ class TestDataset(BaseTestCase):
         print(all_db_locations[0].to_shape(field="centroid", to="wkt"))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()
