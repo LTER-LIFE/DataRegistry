@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## Added
+
+- Add pull request and issue templates
+
 ### Changed
 
 - Update SURF's SRAM application connection to fix login procedure on `data.lter-nl.nl`
