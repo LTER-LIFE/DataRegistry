@@ -25,4 +25,5 @@ Follow these guidelines when contributing content:
 - Ensure that PRs are self-contained, provide context and rationale, and a breakdown of the changes
 - Consider opening a draft PR to indicate to other developers that you are working on an issue
 - Add a line to the "[Unreleased]" section of the [CHANGELOG.md](CHANGELOG.md). Follow the guiding principles by [Keep a Changelog](https://keepachangelog.com/en/1.1.0/#how). Use imperative mood and avoid generic messages
+- Configure your IDE to use ruff for linting and formatting code. Alternatively you can run `uv run ruff check` and `uv run ruff format --check` from the commandline to check your code for linting and formatting errors.
 - Assign a reviewer when finished

@@ -2,8 +2,9 @@
 # Posted by tilacog, modified by community. See post 'Timeline' for change history
 # Retrieved 2026-02-18, License - CC BY-SA 4.0
 
-from flask import template_rendered
 from contextlib import contextmanager
+
+from flask import template_rendered
 
 
 @contextmanager

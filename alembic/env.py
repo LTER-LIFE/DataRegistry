@@ -1,6 +1,6 @@
 from logging.config import fileConfig
-from alembic import context
 
+from alembic import context
 from application.database import Base, engine
 
 # this is the Alembic Config object, which provides
@@ -14,10 +14,31 @@ if config.config_file_name is not None:
 
 # Make sure metadata is loaded
 # This loops through your models folder and imports everything automatically
-from application.models import Agent, Keyword, Catalog, Checksum, DataService, Dataset, DataTheme, Distribution, \
-    LicenseDocument, MediaType, Location
-from application.models import AgentStaging, KeywordStaging, CatalogStaging, ChecksumStaging, DataServiceStaging, DatasetStaging, DataThemeStaging, DistributionStaging, \
-    LicenseDocumentStaging, MediaTypeStaging, LocationStaging
+# ruff: ignore[F401]
+from application.models import (
+    Agent,
+    AgentStaging,
+    Catalog,
+    CatalogStaging,
+    Checksum,
+    ChecksumStaging,
+    DataService,
+    DataServiceStaging,
+    Dataset,
+    DatasetStaging,
+    DataTheme,
+    DataThemeStaging,
+    Distribution,
+    DistributionStaging,
+    Keyword,
+    KeywordStaging,
+    LicenseDocument,
+    LicenseDocumentStaging,
+    Location,
+    LocationStaging,
+    MediaType,
+    MediaTypeStaging,
+)
 
 # add your model's MetaData object here
 # for 'autogenerate' support
@@ -63,9 +84,7 @@ def run_migrations_online() -> None:
 
     """
     with engine.connect() as connection:
-        context.configure(
-            connection=connection, target_metadata=target_metadata
-        )
+        context.configure(connection=connection, target_metadata=target_metadata)
 
         with context.begin_transaction():
             context.run_migrations()

@@ -1,17 +1,16 @@
 import os
+import unittest
+
 from sqlalchemy.testing import eq_
 
 from application.database import db_session
 from application.models import Dataset, Location
-import unittest
-
 from test.base_test_case import BaseTestCase
 from test.db import engine
 from test.mock_objects import MockObjects
 
 
 class TestDataset(BaseTestCase):
-
     def setUp(self):
         """
         Setup database sessions and connections
@@ -20,7 +19,9 @@ class TestDataset(BaseTestCase):
 
         self.transaction = self.connection.begin()
 
-        db_session.configure(bind=self.connection, join_transaction_mode="create_savepoint")
+        db_session.configure(
+            bind=self.connection, join_transaction_mode="create_savepoint"
+        )
 
         self.mock_objects = MockObjects(db_session=db_session)
 
@@ -75,5 +76,5 @@ class TestDataset(BaseTestCase):
         print(all_db_locations[0].to_shape(field="centroid", to="wkt"))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

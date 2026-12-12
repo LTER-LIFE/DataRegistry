@@ -2,7 +2,10 @@ import logging
 from datetime import datetime
 
 import requests
+
 from config import Config
+
+logger = logging.getLogger(__name__)
 
 
 def valid_token(token):
@@ -19,7 +22,7 @@ def valid_token(token):
         if not token:
             return False
         if token.get("error"):
-            logging.warning(f"login failed: {token.get('error_description')}")
+            logger.warning(f"login failed: {token.get('error_description')}")
             return False
         if datetime.fromtimestamp(token.get("exp")) < datetime.now():
             return False
@@ -27,8 +30,8 @@ def valid_token(token):
             return False
         if token.get("client_id") != Config.SURF_CLIENT_ID:
             return False
-    except Exception as e:
-        logging.warning(f"login failed: {token} with {e}")
+    except Exception:
+        logger.exception(f"login failed with {token}")
         return False
 
     return True
@@ -42,7 +45,9 @@ def get_userinfo(access_token):
     """
     if not access_token:
         return None
-    result = requests.post(url=Config.SURF_DOTWELLKNOWN_CONFIG['userinfo_endpoint'], data=access_token)
+    result = requests.post(
+        url=Config.SURF_DOTWELLKNOWN_CONFIG["userinfo_endpoint"], data=access_token
+    )
 
     if result.status_code != 200:
         return None
@@ -59,4 +64,4 @@ def in_editor_group(access_token):
     :return: boolean
     """
     user_info = get_userinfo(access_token)
-    return Config.SURF_EDITOR_GROUP in user_info.get('eduperson_entitlement', [])
+    return Config.SURF_EDITOR_GROUP in user_info.get("eduperson_entitlement", [])

@@ -1,4 +1,4 @@
-""" Models for the DCAT application.
+"""Models for the DCAT application.
 
 The models are based on the DCAT specification:
 https://www.w3.org/TR/vocab-dcat-3/
@@ -10,6 +10,7 @@ For the help_text we are copying the description of the properties from
 the DCAT-AP specification.
 
 """
+
 import json
 import logging
 import os.path
@@ -19,19 +20,32 @@ import zipfile
 from datetime import datetime
 
 import geopandas as gpd
+import shapely
 from flask import url_for
 from geoalchemy2 import Geometry
-import shapely
 from shapely.geometry import box, shape
 from shapely.geometry.collection import GeometryCollection
 from shapely.validation import explain_validity
-from sqlalchemy import Column, String, Integer, Text, DateTime, ForeignKey, or_, and_, Boolean
+from sqlalchemy import (
+    Boolean,
+    Column,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    and_,
+    or_,
+)
 from sqlalchemy.orm import relationship
 from sqlalchemy.testing.schema import Table
 
 from application.database import Base, db_session
 
+logger = logging.getLogger(__name__)
+
 metadata = Base.metadata
+
 
 class Agent(Base):
     """Any entity carrying out actions with respect to the (Core) entities.
@@ -39,7 +53,7 @@ class Agent(Base):
     Example: Publishers, Creators, etc.
     """
 
-    __tablename__ = 'Agent'
+    __tablename__ = "Agent"
 
     agent_id = Column(Integer, primary_key=True, nullable=False)
     name = Column(String(255))
@@ -52,7 +66,7 @@ class Agent(Base):
             "agent_id": self.agent_id,
             "name": self.name,
             "type": self.type,
-            "mbox": self.mbox
+            "mbox": self.mbox,
         }
 
     def __str__(self):
@@ -84,9 +98,22 @@ class Agent(Base):
         :param persist: True to persist in the database False to just create the objects
         :return: An Agent Object
         """
-        db_agent = db_session.query(Agent).filter(
-            or_(and_(Agent.name == organisation, Agent.type == 'Organisation', Agent.mbox == mbox),
-                and_(Agent.name == name, Agent.type == 'Person', Agent.mbox == mbox))).first()
+        db_agent = (
+            db_session.query(Agent)
+            .filter(
+                or_(
+                    and_(
+                        Agent.name == organisation,
+                        Agent.type == "Organisation",
+                        Agent.mbox == mbox,
+                    ),
+                    and_(
+                        Agent.name == name, Agent.type == "Person", Agent.mbox == mbox
+                    ),
+                )
+            )
+            .first()
+        )
         if not db_agent:
             db_agent = Agent()
             if mbox != "":
@@ -95,12 +122,12 @@ class Agent(Base):
                 db_agent.mbox = None
             if organisation != "":
                 db_agent.name = organisation
-                db_agent.type = 'Organisation'
+                db_agent.type = "Organisation"
             else:
-                db_agent.type = 'Person'
+                db_agent.type = "Person"
             if name != "":
                 db_agent.name = name
-                db_agent.type = 'Person'
+                db_agent.type = "Person"
             if f"{mbox}{organisation}{name}" == "":
                 return None
             if persist:
@@ -108,14 +135,15 @@ class Agent(Base):
                 db_session.commit()
                 db_session.flush()
         return db_agent
-    
+
+
 class AgentStaging(Base):
     """Any entity carrying out actions with respect to the (Core) entities. Staging entry
 
     Example: Publishers, Creators, etc.
     """
 
-    __tablename__ = 'AgentStaging'
+    __tablename__ = "AgentStaging"
 
     agent_id = Column(Integer, primary_key=True, nullable=False)
     name = Column(String(255))
@@ -128,7 +156,7 @@ class AgentStaging(Base):
             "agent_id": self.agent_id,
             "name": self.name,
             "type": self.type,
-            "mbox": self.mbox
+            "mbox": self.mbox,
         }
 
     def __str__(self):
@@ -160,9 +188,24 @@ class AgentStaging(Base):
         :param persist: True to persist in the database False to just create the objects
         :return: An Agent Object
         """
-        db_agent = db_session.query(AgentStaging).filter(
-            or_(and_(AgentStaging.name == organisation, AgentStaging.type == 'Organisation', AgentStaging.mbox == mbox),
-                and_(AgentStaging.name == name, AgentStaging.type == 'Person', AgentStaging.mbox == mbox))).first()
+        db_agent = (
+            db_session.query(AgentStaging)
+            .filter(
+                or_(
+                    and_(
+                        AgentStaging.name == organisation,
+                        AgentStaging.type == "Organisation",
+                        AgentStaging.mbox == mbox,
+                    ),
+                    and_(
+                        AgentStaging.name == name,
+                        AgentStaging.type == "Person",
+                        AgentStaging.mbox == mbox,
+                    ),
+                )
+            )
+            .first()
+        )
         if not db_agent:
             db_agent = AgentStaging()
             if mbox != "":
@@ -171,12 +214,12 @@ class AgentStaging(Base):
                 db_agent.mbox = None
             if organisation != "":
                 db_agent.name = organisation
-                db_agent.type = 'Organisation'
+                db_agent.type = "Organisation"
             else:
-                db_agent.type = 'Person'
+                db_agent.type = "Person"
             if name != "":
                 db_agent.name = name
-                db_agent.type = 'Person'
+                db_agent.type = "Person"
             if f"{mbox}{organisation}{name}" == "":
                 return None
             if persist:
@@ -189,16 +232,16 @@ class AgentStaging(Base):
 class Catalog(Base):
     """A catalogue that hosts the Datasets or Data Services being described.
 
-     RDF Class:	dcat:Catalog
-     Definition:	A curated collection of metadata about resources.
-     Sub-class of:	dcat:Dataset
-     Usage note:	A Web-based data catalog is typically represented as a single instance of this class.
-     Usage note:	Datasets and data services are examples of resources in the context of a data catalog.
-     See also:	6.5 Class: Catalog Record, 6.6 Class: Dataset
+    RDF Class:	dcat:Catalog
+    Definition:	A curated collection of metadata about resources.
+    Sub-class of:	dcat:Dataset
+    Usage note:	A Web-based data catalog is typically represented as a single instance of this class.
+    Usage note:	Datasets and data services are examples of resources in the context of a data catalog.
+    See also:	6.5 Class: Catalog Record, 6.6 Class: Dataset
 
     """
 
-    __tablename__ = 'Catalog'
+    __tablename__ = "Catalog"
 
     catalog_id = Column(Integer, primary_key=True, nullable=False)
     applicable_legislation = Column(String(255), nullable=True)
@@ -209,17 +252,23 @@ class Catalog(Base):
 
     # Relations
 
-    catalog_creator_id = Column(Integer, ForeignKey('Agent.agent_id'))
+    catalog_creator_id = Column(Integer, ForeignKey("Agent.agent_id"))
     creator = relationship("Agent", foreign_keys=[catalog_creator_id])
-    datasets_in_catalogue = relationship("Dataset", foreign_keys='Dataset.dataset_catalog_id',
-                                         back_populates="dataset_catalog", lazy=False)
+    datasets_in_catalogue = relationship(
+        "Dataset",
+        foreign_keys="Dataset.dataset_catalog_id",
+        back_populates="dataset_catalog",
+        lazy=False,
+    )
 
-    themes = relationship('DataTheme', secondary='dataThemeCatalog')
+    themes = relationship("DataTheme", secondary="dataThemeCatalog")
 
-    catalog_publisher_id = Column(Integer, ForeignKey('Agent.agent_id'))
+    catalog_publisher_id = Column(Integer, ForeignKey("Agent.agent_id"))
     publisher = relationship("Agent", foreign_keys=[catalog_publisher_id])
 
-    catalog_license_id = Column(Integer, ForeignKey('LicenseDocument.license_document_id'))
+    catalog_license_id = Column(
+        Integer, ForeignKey("LicenseDocument.license_document_id")
+    )
     license = relationship("LicenseDocument", foreign_keys=[catalog_license_id])
 
     def to_dict(self, seen=None):
@@ -230,8 +279,12 @@ class Catalog(Base):
 
         if seen is None:
             seen = set()
-        if self in seen: # Check if this specific instance has been seen
-            return {"catalog_id": self.catalog_id, "title": self.title, "_is_recursive_ref": True} # Or just its ID
+        if self in seen:  # Check if this specific instance has been seen
+            return {
+                "catalog_id": self.catalog_id,
+                "title": self.title,
+                "_is_recursive_ref": True,
+            }  # Or just its ID
 
         seen.add(self)
         data = {
@@ -240,14 +293,16 @@ class Catalog(Base):
             "contact_point": self.contact_point,
             "title": self.title,
             "description": self.description,
-            "homepage": self.homepage
+            "homepage": self.homepage,
         }
 
         # Handle relationships, potentially nesting their dictionary representations
         if self.creator:
             data["creator"] = self.creator.to_dict(seen)
         if self.datasets_in_catalogue:
-            data["datasets_in_catalogue"] = [ds.to_dict(seen) for ds in self.datasets_in_catalogue]
+            data["datasets_in_catalogue"] = [
+                ds.to_dict(seen) for ds in self.datasets_in_catalogue
+            ]
         if self.themes:
             data["themes"] = self.themes.to_dict(seen)
         if self.publisher:
@@ -259,22 +314,21 @@ class Catalog(Base):
 
     def __str__(self):
         return self.title
-    
 
 
 class CatalogStaging(Base):
     """A catalogue that hosts the Datasets or Data Services being described for staging before ingestion to main catalog.
 
-     RDF Class:	dcat:Catalog
-     Definition:	A curated collection of metadata about resources.
-     Sub-class of:	dcat:Dataset
-     Usage note:	A Web-based data catalog is typically represented as a single instance of this class.
-     Usage note:	Datasets and data services are examples of resources in the context of a data catalog.
-     See also:	6.5 Class: Catalog Record, 6.6 Class: Dataset
+    RDF Class:	dcat:Catalog
+    Definition:	A curated collection of metadata about resources.
+    Sub-class of:	dcat:Dataset
+    Usage note:	A Web-based data catalog is typically represented as a single instance of this class.
+    Usage note:	Datasets and data services are examples of resources in the context of a data catalog.
+    See also:	6.5 Class: Catalog Record, 6.6 Class: Dataset
 
     """
 
-    __tablename__ = 'CatalogStaging'
+    __tablename__ = "CatalogStaging"
 
     catalog_id = Column(Integer, primary_key=True, nullable=False)
     applicable_legislation = Column(String(255), nullable=True)
@@ -297,17 +351,23 @@ class CatalogStaging(Base):
 
     # Relations
 
-    catalog_creator_id = Column(Integer, ForeignKey('AgentStaging.agent_id'))
+    catalog_creator_id = Column(Integer, ForeignKey("AgentStaging.agent_id"))
     creator = relationship("AgentStaging", foreign_keys=[catalog_creator_id])
-    datasets_in_catalogue = relationship("DatasetStaging", foreign_keys='DatasetStaging.dataset_catalog_id',
-                                         back_populates="dataset_catalog", lazy=False)
+    datasets_in_catalogue = relationship(
+        "DatasetStaging",
+        foreign_keys="DatasetStaging.dataset_catalog_id",
+        back_populates="dataset_catalog",
+        lazy=False,
+    )
 
-    themes = relationship('DataThemeStaging', secondary='dataThemeCatalogStaging')
+    themes = relationship("DataThemeStaging", secondary="dataThemeCatalogStaging")
 
-    catalog_publisher_id = Column(Integer, ForeignKey('AgentStaging.agent_id'))
+    catalog_publisher_id = Column(Integer, ForeignKey("AgentStaging.agent_id"))
     publisher = relationship("AgentStaging", foreign_keys=[catalog_publisher_id])
 
-    catalog_license_id = Column(Integer, ForeignKey('LicenseDocumentStaging.license_document_id'))
+    catalog_license_id = Column(
+        Integer, ForeignKey("LicenseDocumentStaging.license_document_id")
+    )
     license = relationship("LicenseDocumentStaging", foreign_keys=[catalog_license_id])
 
     def to_dict(self, seen=None):
@@ -318,8 +378,12 @@ class CatalogStaging(Base):
 
         if seen is None:
             seen = set()
-        if self in seen: # Check if this specific instance has been seen
-            return {"catalog_id": self.catalog_id, "title": self.title, "_is_recursive_ref": True} # Or just its ID
+        if self in seen:  # Check if this specific instance has been seen
+            return {
+                "catalog_id": self.catalog_id,
+                "title": self.title,
+                "_is_recursive_ref": True,
+            }  # Or just its ID
 
         seen.add(self)
         data = {
@@ -328,14 +392,16 @@ class CatalogStaging(Base):
             "contact_point": self.contact_point,
             "title": self.title,
             "description": self.description,
-            "homepage": self.homepage
+            "homepage": self.homepage,
         }
 
         # Handle relationships, potentially nesting their dictionary representations
         if self.creator:
             data["creator"] = self.creator.to_dict(seen)
         if self.datasets_in_catalogue:
-            data["datasets_in_catalogue"] = [ds.to_dict(seen) for ds in self.datasets_in_catalogue]
+            data["datasets_in_catalogue"] = [
+                ds.to_dict(seen) for ds in self.datasets_in_catalogue
+            ]
         if self.themes:
             data["themes"] = self.themes.to_dict(seen)
         if self.publisher:
@@ -352,48 +418,58 @@ class CatalogStaging(Base):
 class Dataset(Base):
     """A conceptual entity that represents the information published."""
 
-    __tablename__ = 'Dataset'
+    __tablename__ = "Dataset"
 
     dataset_id = Column(Integer, primary_key=True, nullable=False)
     release_date = Column(DateTime, nullable=False)
     language = Column(String(255), nullable=False)
 
-    creator_id = Column(Integer, ForeignKey('Agent.agent_id'))
+    creator_id = Column(Integer, ForeignKey("Agent.agent_id"))
     creator = relationship("Agent", foreign_keys=[creator_id])
     title = Column(String(255), nullable=False)
     description = Column(Text)
     resource_type = Column(String(255), nullable=False)
 
-    dataset_contact_point_id = Column(Integer, ForeignKey('Agent.agent_id'))
-    dataset_contact_point = relationship("Agent", foreign_keys=[dataset_contact_point_id])
+    dataset_contact_point_id = Column(Integer, ForeignKey("Agent.agent_id"))
+    dataset_contact_point = relationship(
+        "Agent", foreign_keys=[dataset_contact_point_id]
+    )
 
-    dataset_publisher_id = Column(Integer, ForeignKey('Agent.agent_id'))
+    dataset_publisher_id = Column(Integer, ForeignKey("Agent.agent_id"))
     dataset_publisher = relationship("Agent", foreign_keys=[dataset_publisher_id])
 
-    dataset_metadata_provider_id = Column(Integer, ForeignKey('Agent.agent_id'))
-    dataset_metadata_provider = relationship("Agent", foreign_keys=[dataset_metadata_provider_id])
+    dataset_metadata_provider_id = Column(Integer, ForeignKey("Agent.agent_id"))
+    dataset_metadata_provider = relationship(
+        "Agent", foreign_keys=[dataset_metadata_provider_id]
+    )
 
-    dataset_keywords = relationship('Keyword', secondary='datasetKeyword')
+    dataset_keywords = relationship("Keyword", secondary="datasetKeyword")
 
     temporal_coverage_start = Column(DateTime, nullable=False)
     temporal_coverage_end = Column(DateTime, nullable=True)
 
     temporal_resolution = Column(String(255), nullable=False)
 
-    dataset_spatial_coverage_id = Column(Integer, ForeignKey('Location.location_id'))
-    dataset_spatial_coverage = relationship('Location', lazy=True)
+    dataset_spatial_coverage_id = Column(Integer, ForeignKey("Location.location_id"))
+    dataset_spatial_coverage = relationship("Location", lazy=True)
 
     spatial_resolution = Column(String(255), nullable=True)
 
-    dataset_license_id = Column(Integer, ForeignKey('LicenseDocument.license_document_id'))
+    dataset_license_id = Column(
+        Integer, ForeignKey("LicenseDocument.license_document_id")
+    )
     dataset_license = relationship("LicenseDocument", foreign_keys=[dataset_license_id])
 
     access_rights = Column(String(255), nullable=False)
 
-    dataset_catalog_id = Column(Integer, ForeignKey('Catalog.catalog_id'))
-    dataset_catalog = relationship("Catalog", foreign_keys=[dataset_catalog_id], back_populates="datasets_in_catalogue")
+    dataset_catalog_id = Column(Integer, ForeignKey("Catalog.catalog_id"))
+    dataset_catalog = relationship(
+        "Catalog",
+        foreign_keys=[dataset_catalog_id],
+        back_populates="datasets_in_catalogue",
+    )
 
-    dataset_themes = relationship('DataTheme', secondary='datasetDataTheme')
+    dataset_themes = relationship("DataTheme", secondary="datasetDataTheme")
 
     modified = Column(DateTime, nullable=False)
     taxonomic_coverage = Column(String(255), nullable=True)
@@ -407,28 +483,40 @@ class Dataset(Base):
 
         if seen is None:
             seen = set()
-        if self in seen: # Check if this specific instance has been seen
-            return {"dataset_id": self.dataset_id, "title": self.title, "_is_recursive_ref": True} # Or just its ID
+        if self in seen:  # Check if this specific instance has been seen
+            return {
+                "dataset_id": self.dataset_id,
+                "title": self.title,
+                "_is_recursive_ref": True,
+            }  # Or just its ID
 
         seen.add(self)
 
         data = {
             "dataset_id": self.dataset_id,
-            "release_date": self.release_date.isoformat() if self.release_date else None,
+            "release_date": self.release_date.isoformat()
+            if self.release_date
+            else None,
             "language": self.language,
             "title": self.title,
             "description": self.description,
             "resource_type": self.resource_type,
-            "temporal_coverage_start": self.temporal_coverage_start.isoformat() if self.temporal_coverage_start else None,
-            "temporal_coverage_end": self.temporal_coverage_end.isoformat() if self.temporal_coverage_end else None,
+            "temporal_coverage_start": self.temporal_coverage_start.isoformat()
+            if self.temporal_coverage_start
+            else None,
+            "temporal_coverage_end": self.temporal_coverage_end.isoformat()
+            if self.temporal_coverage_end
+            else None,
             "temporal_resolution": self.temporal_resolution,
             "spatial_resolution": self.spatial_resolution,
             "access_rights": self.access_rights,
-            "modified": self.modified.isoformat(timespec="minutes") if self.modified else None,
+            "modified": self.modified.isoformat(timespec="minutes")
+            if self.modified
+            else None,
             "taxonomic_coverage": self.taxonomic_coverage,
             "landing_page": self.landing_page,
             "public_id": self.public_id,
-            "url": url_for('main_bp.datasets_detail', dataset_id=self.dataset_id),
+            "url": url_for("main_bp.datasets_detail", dataset_id=self.dataset_id),
         }
 
         # Handle relationships, potentially nesting their dictionary representations
@@ -439,43 +527,51 @@ class Dataset(Base):
         if self.dataset_publisher:
             data["dataset_publisher"] = self.dataset_publisher.to_dict(seen)
         if self.dataset_metadata_provider:
-            data["dataset_metadata_provider"] = self.dataset_metadata_provider.to_dict(seen)
+            data["dataset_metadata_provider"] = self.dataset_metadata_provider.to_dict(
+                seen
+            )
         if self.dataset_keywords:
-            data["dataset_keywords"] = [keyword.name for keyword in self.dataset_keywords]  # Or keyword.to_dict()
+            data["dataset_keywords"] = [
+                keyword.name for keyword in self.dataset_keywords
+            ]  # Or keyword.to_dict()
         if self.dataset_spatial_coverage:
-            data["dataset_spatial_coverage"] = self.dataset_spatial_coverage.to_dict(seen)
+            data["dataset_spatial_coverage"] = self.dataset_spatial_coverage.to_dict(
+                seen
+            )
         if self.dataset_license:
             data["dataset_license"] = self.dataset_license.to_dict(seen)
         if self.dataset_catalog:
             data["dataset_catalog"] = self.dataset_catalog.to_dict(seen)
         if self.dataset_themes:
-            data["dataset_themes"] = [theme.name for theme in self.dataset_themes]  # Or theme.to_dict()
+            data["dataset_themes"] = [
+                theme.name for theme in self.dataset_themes
+            ]  # Or theme.to_dict()
 
         return data
 
     def __str__(self):
         return self.title
-    
+
 
 class DatasetStaging(Base):
     """A conceptual entity that represents the information published. Use for staging before ingestion into main database"""
 
-    __tablename__ = 'DatasetStaging'
+    __tablename__ = "DatasetStaging"
 
     dataset_id = Column(Integer, primary_key=True, nullable=False)
     release_date = Column(DateTime, nullable=False)
     language = Column(String(255), nullable=False)
 
-    creator_id = Column(Integer, ForeignKey('AgentStaging.agent_id'))
+    creator_id = Column(Integer, ForeignKey("AgentStaging.agent_id"))
     creator = relationship("AgentStaging", foreign_keys=[creator_id])
     title = Column(String(255), nullable=False)
     description = Column(Text)
     resource_type = Column(String(255), nullable=False)
 
-    #created_at = Column(DateTime, default=datetime.utcnow)
-    #submitted_by = Column(String(80))
-    #is_validated = Column(Boolean, default=False)
-    #validation_errors = Column(Text, nullable=True)
+    # created_at = Column(DateTime, default=datetime.utcnow)
+    # submitted_by = Column(String(80))
+    # is_validated = Column(Boolean, default=False)
+    # validation_errors = Column(Text, nullable=True)
     is_approved = Column(Boolean, default=False)
     approved_at = Column(DateTime, nullable=True)
     is_rejected = Column(Boolean, default=False)
@@ -484,37 +580,54 @@ class DatasetStaging(Base):
     rejected_by = Column(String(80), nullable=True)
     resubmitted_at = Column(DateTime, nullable=True)
 
-    dataset_contact_point_id = Column(Integer, ForeignKey('AgentStaging.agent_id'))
-    dataset_contact_point = relationship("AgentStaging", foreign_keys=[dataset_contact_point_id])
+    dataset_contact_point_id = Column(Integer, ForeignKey("AgentStaging.agent_id"))
+    dataset_contact_point = relationship(
+        "AgentStaging", foreign_keys=[dataset_contact_point_id]
+    )
 
-    dataset_publisher_id = Column(Integer, ForeignKey('AgentStaging.agent_id'))
-    dataset_publisher = relationship("AgentStaging", foreign_keys=[dataset_publisher_id])
+    dataset_publisher_id = Column(Integer, ForeignKey("AgentStaging.agent_id"))
+    dataset_publisher = relationship(
+        "AgentStaging", foreign_keys=[dataset_publisher_id]
+    )
 
-    dataset_metadata_provider_id = Column(Integer, ForeignKey('AgentStaging.agent_id'))
-    dataset_metadata_provider = relationship("AgentStaging", foreign_keys=[dataset_metadata_provider_id])
+    dataset_metadata_provider_id = Column(Integer, ForeignKey("AgentStaging.agent_id"))
+    dataset_metadata_provider = relationship(
+        "AgentStaging", foreign_keys=[dataset_metadata_provider_id]
+    )
 
-    dataset_keywords = relationship('KeywordStaging', secondary='datasetKeywordStaging')
+    dataset_keywords = relationship("KeywordStaging", secondary="datasetKeywordStaging")
 
     temporal_coverage_start = Column(DateTime, nullable=False)
     temporal_coverage_end = Column(DateTime, nullable=True)
 
     temporal_resolution = Column(String(255), nullable=False)
 
-    dataset_spatial_coverage_id = Column(Integer, ForeignKey('LocationStaging.location_id'))
-    dataset_spatial_coverage = relationship('LocationStaging', lazy=True)
-    
+    dataset_spatial_coverage_id = Column(
+        Integer, ForeignKey("LocationStaging.location_id")
+    )
+    dataset_spatial_coverage = relationship("LocationStaging", lazy=True)
 
     spatial_resolution = Column(String(255), nullable=True)
 
-    dataset_license_id = Column(Integer, ForeignKey('LicenseDocumentStaging.license_document_id'))
-    dataset_license = relationship("LicenseDocumentStaging", foreign_keys=[dataset_license_id])
+    dataset_license_id = Column(
+        Integer, ForeignKey("LicenseDocumentStaging.license_document_id")
+    )
+    dataset_license = relationship(
+        "LicenseDocumentStaging", foreign_keys=[dataset_license_id]
+    )
 
     access_rights = Column(String(255), nullable=False)
 
-    dataset_catalog_id = Column(Integer, ForeignKey('CatalogStaging.catalog_id'))
-    dataset_catalog = relationship("CatalogStaging", foreign_keys=[dataset_catalog_id], back_populates="datasets_in_catalogue")
+    dataset_catalog_id = Column(Integer, ForeignKey("CatalogStaging.catalog_id"))
+    dataset_catalog = relationship(
+        "CatalogStaging",
+        foreign_keys=[dataset_catalog_id],
+        back_populates="datasets_in_catalogue",
+    )
 
-    dataset_themes = relationship('DataThemeStaging', secondary='datasetDataThemeStaging')
+    dataset_themes = relationship(
+        "DataThemeStaging", secondary="datasetDataThemeStaging"
+    )
 
     modified = Column(DateTime, nullable=False)
     taxonomic_coverage = Column(String(255), nullable=True)
@@ -528,20 +641,30 @@ class DatasetStaging(Base):
 
         if seen is None:
             seen = set()
-        if self in seen: # Check if this specific instance has been seen
-            return {"dataset_id": self.dataset_id, "title": self.title, "_is_recursive_ref": True} # Or just its ID
+        if self in seen:  # Check if this specific instance has been seen
+            return {
+                "dataset_id": self.dataset_id,
+                "title": self.title,
+                "_is_recursive_ref": True,
+            }  # Or just its ID
 
         seen.add(self)
 
         data = {
             "dataset_id": self.dataset_id,
-            "release_date": self.release_date.isoformat() if self.release_date else None,
+            "release_date": self.release_date.isoformat()
+            if self.release_date
+            else None,
             "language": self.language,
             "title": self.title,
             "description": self.description,
             "resource_type": self.resource_type,
-            "temporal_coverage_start": self.temporal_coverage_start.isoformat() if self.temporal_coverage_start else None,
-            "temporal_coverage_end": self.temporal_coverage_end.isoformat() if self.temporal_coverage_end else None,
+            "temporal_coverage_start": self.temporal_coverage_start.isoformat()
+            if self.temporal_coverage_start
+            else None,
+            "temporal_coverage_end": self.temporal_coverage_end.isoformat()
+            if self.temporal_coverage_end
+            else None,
             "temporal_resolution": self.temporal_resolution,
             "spatial_resolution": self.spatial_resolution,
             "access_rights": self.access_rights,
@@ -559,17 +682,25 @@ class DatasetStaging(Base):
         if self.dataset_publisher:
             data["dataset_publisher"] = self.dataset_publisher.to_dict(seen)
         if self.dataset_metadata_provider:
-            data["dataset_metadata_provider"] = self.dataset_metadata_provider.to_dict(seen)
+            data["dataset_metadata_provider"] = self.dataset_metadata_provider.to_dict(
+                seen
+            )
         if self.dataset_keywords:
-            data["dataset_keywords"] = [keyword.name for keyword in self.dataset_keywords]  # Or keyword.to_dict()
+            data["dataset_keywords"] = [
+                keyword.name for keyword in self.dataset_keywords
+            ]  # Or keyword.to_dict()
         if self.dataset_spatial_coverage:
-            data["dataset_spatial_coverage"] = self.dataset_spatial_coverage.to_dict(seen)
+            data["dataset_spatial_coverage"] = self.dataset_spatial_coverage.to_dict(
+                seen
+            )
         if self.dataset_license:
             data["dataset_license"] = self.dataset_license.to_dict(seen)
         if self.dataset_catalog:
             data["dataset_catalog"] = self.dataset_catalog.to_dict(seen)
         if self.dataset_themes:
-            data["dataset_themes"] = [theme.name for theme in self.dataset_themes]  # Or theme.to_dict()
+            data["dataset_themes"] = [
+                theme.name for theme in self.dataset_themes
+            ]  # Or theme.to_dict()
 
         return data
 
@@ -583,7 +714,7 @@ class Distribution(Base):
     Example: A CSV file, an RDF file, etc.
     """
 
-    __tablename__ = 'Distribution'
+    __tablename__ = "Distribution"
 
     distribution_id = Column(Integer, primary_key=True, nullable=False)
 
@@ -591,7 +722,7 @@ class Distribution(Base):
     """
     dataset = models.ForeignKey("Dataset", on_delete=models.CASCADE)
     """
-    distribution_dataset_id = Column(Integer, ForeignKey('Dataset.dataset_id'))
+    distribution_dataset_id = Column(Integer, ForeignKey("Dataset.dataset_id"))
     dataset = relationship("Dataset", foreign_keys=[distribution_dataset_id])
 
     title = Column(String(255), nullable=True)
@@ -599,14 +730,22 @@ class Distribution(Base):
     download_url = Column(String(255), nullable=True)
     access_url = Column(String(255), nullable=True)
 
-    distribution_mediatype_id = Column(Integer, ForeignKey('MediaType.mediatype_id'))
-    distribution_format = relationship("MediaType", foreign_keys=[distribution_mediatype_id])
+    distribution_mediatype_id = Column(Integer, ForeignKey("MediaType.mediatype_id"))
+    distribution_format = relationship(
+        "MediaType", foreign_keys=[distribution_mediatype_id]
+    )
 
-    distribution_license_id = Column(Integer, ForeignKey('LicenseDocument.license_document_id'))
-    distribution_license = relationship("LicenseDocument", foreign_keys=[distribution_license_id])
+    distribution_license_id = Column(
+        Integer, ForeignKey("LicenseDocument.license_document_id")
+    )
+    distribution_license = relationship(
+        "LicenseDocument", foreign_keys=[distribution_license_id]
+    )
 
-    distribution_checksum_id = Column(Integer, ForeignKey('Checksum.checksum_id'))
-    distribution_checksum = relationship("Checksum", foreign_keys=[distribution_checksum_id])
+    distribution_checksum_id = Column(Integer, ForeignKey("Checksum.checksum_id"))
+    distribution_checksum = relationship(
+        "Checksum", foreign_keys=[distribution_checksum_id]
+    )
 
     def to_dict(self, seen=None):
         """
@@ -615,34 +754,45 @@ class Distribution(Base):
 
         if seen is None:
             seen = set()
-        if self in seen: # Check if this specific instance has been seen
-            return {"distribution_id": self.distribution_id, "title": self.title, "_is_recursive_ref": True} # Or just
+        if self in seen:  # Check if this specific instance has been seen
+            return {
+                "distribution_id": self.distribution_id,
+                "title": self.title,
+                "_is_recursive_ref": True,
+            }  # Or just
             # its ID
 
         seen.add(self)
 
-        distribution_dict = {"distribution_id": self.distribution_id,
-                             "title": self.title,
-                             "description": self.description,
-                             "download_url": self.download_url,
-                             "access_url": self.access_url,
-                             }
+        distribution_dict = {
+            "distribution_id": self.distribution_id,
+            "title": self.title,
+            "description": self.description,
+            "download_url": self.download_url,
+            "access_url": self.access_url,
+        }
 
         # Handle relationships, potentially nesting their dictionary representations
         if self.dataset:
             distribution_dict["dataset"] = self.dataset.to_dict(seen)
         if self.dataset_contact_point:
-            distribution_dict["distribution_format"] = self.dataset_contact_point.to_dict(seen)
+            distribution_dict["distribution_format"] = (
+                self.dataset_contact_point.to_dict(seen)
+            )
         if self.dataset_publisher:
-            distribution_dict["distribution_license"] = self.distribution_license.to_dict(seen)
+            distribution_dict["distribution_license"] = (
+                self.distribution_license.to_dict(seen)
+            )
         if self.distribution_license:
-            distribution_dict["distribution_checksum"] = self.distribution_license.to_dict(seen)
+            distribution_dict["distribution_checksum"] = (
+                self.distribution_license.to_dict(seen)
+            )
 
         return distribution_dict
 
     def __str__(self):
         return self.title
-    
+
 
 class DistributionStaging(Base):
     """A physical embodiment of the Dataset in a particular format.
@@ -650,7 +800,7 @@ class DistributionStaging(Base):
     Example: A CSV file, an RDF file, etc.
     """
 
-    __tablename__ = 'DistributionStaging'
+    __tablename__ = "DistributionStaging"
 
     distribution_id = Column(Integer, primary_key=True, nullable=False)
 
@@ -658,7 +808,7 @@ class DistributionStaging(Base):
     """
     dataset = models.ForeignKey("Dataset", on_delete=models.CASCADE)
     """
-    distribution_dataset_id = Column(Integer, ForeignKey('DatasetStaging.dataset_id'))
+    distribution_dataset_id = Column(Integer, ForeignKey("DatasetStaging.dataset_id"))
     dataset = relationship("DatasetStaging", foreign_keys=[distribution_dataset_id])
 
     title = Column(String(255), nullable=True)
@@ -666,14 +816,26 @@ class DistributionStaging(Base):
     download_url = Column(String(255), nullable=True)
     access_url = Column(String(255), nullable=True)
 
-    distribution_mediatype_id = Column(Integer, ForeignKey('MediaTypeStaging.mediatype_id'))
-    distribution_format = relationship("MediaTypeStaging", foreign_keys=[distribution_mediatype_id])
+    distribution_mediatype_id = Column(
+        Integer, ForeignKey("MediaTypeStaging.mediatype_id")
+    )
+    distribution_format = relationship(
+        "MediaTypeStaging", foreign_keys=[distribution_mediatype_id]
+    )
 
-    distribution_license_id = Column(Integer, ForeignKey('LicenseDocumentStaging.license_document_id'))
-    distribution_license = relationship("LicenseDocumentStaging", foreign_keys=[distribution_license_id])
+    distribution_license_id = Column(
+        Integer, ForeignKey("LicenseDocumentStaging.license_document_id")
+    )
+    distribution_license = relationship(
+        "LicenseDocumentStaging", foreign_keys=[distribution_license_id]
+    )
 
-    distribution_checksum_id = Column(Integer, ForeignKey('ChecksumStaging.checksum_id'))
-    distribution_checksum = relationship("ChecksumStaging", foreign_keys=[distribution_checksum_id])
+    distribution_checksum_id = Column(
+        Integer, ForeignKey("ChecksumStaging.checksum_id")
+    )
+    distribution_checksum = relationship(
+        "ChecksumStaging", foreign_keys=[distribution_checksum_id]
+    )
 
     def to_dict(self, seen=None):
         """
@@ -682,28 +844,39 @@ class DistributionStaging(Base):
 
         if seen is None:
             seen = set()
-        if self in seen: # Check if this specific instance has been seen
-            return {"distribution_id": self.distribution_id, "title": self.title, "_is_recursive_ref": True} # Or just
+        if self in seen:  # Check if this specific instance has been seen
+            return {
+                "distribution_id": self.distribution_id,
+                "title": self.title,
+                "_is_recursive_ref": True,
+            }  # Or just
             # its ID
 
         seen.add(self)
 
-        distribution_dict = {"distribution_id": self.distribution_id,
-                             "title": self.title,
-                             "description": self.description,
-                             "download_url": self.download_url,
-                             "access_url": self.access_url,
-                             }
+        distribution_dict = {
+            "distribution_id": self.distribution_id,
+            "title": self.title,
+            "description": self.description,
+            "download_url": self.download_url,
+            "access_url": self.access_url,
+        }
 
         # Handle relationships, potentially nesting their dictionary representations
         if self.dataset:
             distribution_dict["dataset"] = self.dataset.to_dict(seen)
         if self.dataset_contact_point:
-            distribution_dict["distribution_format"] = self.dataset_contact_point.to_dict(seen)
+            distribution_dict["distribution_format"] = (
+                self.dataset_contact_point.to_dict(seen)
+            )
         if self.dataset_publisher:
-            distribution_dict["distribution_license"] = self.distribution_license.to_dict(seen)
+            distribution_dict["distribution_license"] = (
+                self.distribution_license.to_dict(seen)
+            )
         if self.distribution_license:
-            distribution_dict["distribution_checksum"] = self.distribution_license.to_dict(seen)
+            distribution_dict["distribution_checksum"] = (
+                self.distribution_license.to_dict(seen)
+            )
 
         return distribution_dict
 
@@ -717,7 +890,7 @@ class DataService(Base):
     Example: APIs, Web Services, SPARQL endpoints, etc.
     """
 
-    __tablename__ = 'DataService'
+    __tablename__ = "DataService"
 
     dataservice_id = Column(Integer, primary_key=True, nullable=False)
     # Mandatory properties
@@ -736,13 +909,13 @@ class DataService(Base):
         catalog = models.ForeignKey("Catalog", on_delete=models.CASCADE)
 
     """
-    dataservice_catalog_id = Column(Integer, ForeignKey('Catalog.catalog_id'))
+    dataservice_catalog_id = Column(Integer, ForeignKey("Catalog.catalog_id"))
     catalog = relationship("Catalog", foreign_keys=[dataservice_catalog_id])
 
-    license_id = Column(Integer, ForeignKey('LicenseDocument.license_document_id'))
+    license_id = Column(Integer, ForeignKey("LicenseDocument.license_document_id"))
     license = relationship("LicenseDocument", foreign_keys=[license_id])
 
-    format = relationship('MediaType', secondary='dataserviceMediaType')
+    format = relationship("MediaType", secondary="dataserviceMediaType")
 
     def to_dict(self, seen=False):
         """
@@ -751,8 +924,12 @@ class DataService(Base):
 
         if seen is None:
             seen = set()
-        if self in seen: # Check if this specific instance has been seen
-            return {"data_service_id": self.dataservice_id, "title": self.title, "_is_recursive_ref": True} # Or just
+        if self in seen:  # Check if this specific instance has been seen
+            return {
+                "data_service_id": self.dataservice_id,
+                "title": self.title,
+                "_is_recursive_ref": True,
+            }  # Or just
             # its ID
         data_service_dict = {
             "data_service_id": self.dataservice_id,
@@ -772,7 +949,7 @@ class DataServiceStaging(Base):
     Example: APIs, Web Services, SPARQL endpoints, etc.
     """
 
-    __tablename__ = 'DataServiceStaging'
+    __tablename__ = "DataServiceStaging"
 
     dataservice_id = Column(Integer, primary_key=True, nullable=False)
     # Mandatory properties
@@ -791,13 +968,15 @@ class DataServiceStaging(Base):
         catalog = models.ForeignKey("Catalog", on_delete=models.CASCADE)
 
     """
-    dataservice_catalog_id = Column(Integer, ForeignKey('CatalogStaging.catalog_id'))
+    dataservice_catalog_id = Column(Integer, ForeignKey("CatalogStaging.catalog_id"))
     catalog = relationship("CatalogStaging", foreign_keys=[dataservice_catalog_id])
 
-    license_id = Column(Integer, ForeignKey('LicenseDocumentStaging.license_document_id'))
+    license_id = Column(
+        Integer, ForeignKey("LicenseDocumentStaging.license_document_id")
+    )
     license = relationship("LicenseDocumentStaging", foreign_keys=[license_id])
 
-    format = relationship('MediaTypeStaging', secondary='dataserviceMediaTypeStaging')
+    format = relationship("MediaTypeStaging", secondary="dataserviceMediaTypeStaging")
 
     def to_dict(self, seen=False):
         """
@@ -806,8 +985,12 @@ class DataServiceStaging(Base):
 
         if seen is None:
             seen = set()
-        if self in seen: # Check if this specific instance has been seen
-            return {"data_service_id": self.dataservice_id, "title": self.title, "_is_recursive_ref": True} # Or just
+        if self in seen:  # Check if this specific instance has been seen
+            return {
+                "data_service_id": self.dataservice_id,
+                "title": self.title,
+                "_is_recursive_ref": True,
+            }  # Or just
             # its ID
         data_service_dict = {
             "data_service_id": self.dataservice_id,
@@ -824,7 +1007,7 @@ class DataServiceStaging(Base):
 class MediaType(Base):
     """A set of media types from the DCAT-AP vocabulary."""
 
-    __tablename__ = 'MediaType'
+    __tablename__ = "MediaType"
 
     mediatype_id = Column(Integer, primary_key=True, nullable=False)
 
@@ -837,24 +1020,29 @@ class MediaType(Base):
 
         if seen is None:
             seen = set()
-        if self in seen: # Check if this specific instance has been seen
-            return {"mediatype_id": self.mediatype_id, 'media_type': self.media_type, "_is_recursive_ref": True} # Or just
+        if self in seen:  # Check if this specific instance has been seen
+            return {
+                "mediatype_id": self.mediatype_id,
+                "media_type": self.media_type,
+                "_is_recursive_ref": True,
+            }  # Or just
             # its ID
         return {
-            'mediatype_id': self.mediatype_id,
-            'extension': self.extension,
-            'code': self.code,
-            'media_type': self.media_type,
-            'description': self.description
+            "mediatype_id": self.mediatype_id,
+            "extension": self.extension,
+            "code": self.code,
+            "media_type": self.media_type,
+            "description": self.description,
         }
 
     def __str__(self):
         return self.extension
-    
+
+
 class MediaTypeStaging(Base):
     """A set of media types from the DCAT-AP vocabulary."""
 
-    __tablename__ = 'MediaTypeStaging'
+    __tablename__ = "MediaTypeStaging"
 
     mediatype_id = Column(Integer, primary_key=True, nullable=False)
 
@@ -867,15 +1055,19 @@ class MediaTypeStaging(Base):
 
         if seen is None:
             seen = set()
-        if self in seen: # Check if this specific instance has been seen
-            return {"mediatype_id": self.mediatype_id, 'media_type': self.media_type, "_is_recursive_ref": True} # Or just
+        if self in seen:  # Check if this specific instance has been seen
+            return {
+                "mediatype_id": self.mediatype_id,
+                "media_type": self.media_type,
+                "_is_recursive_ref": True,
+            }  # Or just
             # its ID
         return {
-            'mediatype_id': self.mediatype_id,
-            'extension': self.extension,
-            'code': self.code,
-            'media_type': self.media_type,
-            'description': self.description
+            "mediatype_id": self.mediatype_id,
+            "extension": self.extension,
+            "code": self.code,
+            "media_type": self.media_type,
+            "description": self.description,
         }
 
     def __str__(self):
@@ -885,7 +1077,7 @@ class MediaTypeStaging(Base):
 class LicenseDocument(Base):
     """A set of licenses from the DCAT-AP vocabulary."""
 
-    __tablename__ = 'LicenseDocument'
+    __tablename__ = "LicenseDocument"
 
     license_document_id = Column(Integer, primary_key=True, nullable=False)
 
@@ -914,13 +1106,17 @@ class LicenseDocument(Base):
         if seen is None:
             seen = set()
         if self in seen:  # Check if this specific instance has been seen
-            return {"license_document_id": self.license_document_id, 'label': self.label, "_is_recursive_ref": True}
+            return {
+                "license_document_id": self.license_document_id,
+                "label": self.label,
+                "_is_recursive_ref": True,
+            }
         return {
-            'license_document_id': self.license_document_id,
-            'label': self.label,
-            'code': self.code,
-            'url_general': self.url_general,
-            'url_document': self.url_document
+            "license_document_id": self.license_document_id,
+            "label": self.label,
+            "code": self.code,
+            "url_general": self.url_general,
+            "url_document": self.url_document,
         }
 
     def __str__(self):
@@ -943,12 +1139,12 @@ class LicenseDocument(Base):
             return self.code
         if self.label:
             return self.label
-        
+
 
 class LicenseDocumentStaging(Base):
     """A set of licenses from the DCAT-AP vocabulary."""
 
-    __tablename__ = 'LicenseDocumentStaging'
+    __tablename__ = "LicenseDocumentStaging"
 
     license_document_id = Column(Integer, primary_key=True, nullable=False)
 
@@ -977,13 +1173,17 @@ class LicenseDocumentStaging(Base):
         if seen is None:
             seen = set()
         if self in seen:  # Check if this specific instance has been seen
-            return {"license_document_id": self.license_document_id, 'label': self.label, "_is_recursive_ref": True}
+            return {
+                "license_document_id": self.license_document_id,
+                "label": self.label,
+                "_is_recursive_ref": True,
+            }
         return {
-            'license_document_id': self.license_document_id,
-            'label': self.label,
-            'code': self.code,
-            'url_general': self.url_general,
-            'url_document': self.url_document
+            "license_document_id": self.license_document_id,
+            "label": self.label,
+            "code": self.code,
+            "url_general": self.url_general,
+            "url_document": self.url_document,
         }
 
     def __str__(self):
@@ -1018,7 +1218,7 @@ class DataTheme(Base):
     https://op.europa.eu/s/y52L
     """
 
-    __tablename__ = 'DataTheme'
+    __tablename__ = "DataTheme"
 
     data_theme_id = Column(Integer, primary_key=True, nullable=False)
     code = Column(String(255), nullable=False, unique=True)
@@ -1035,17 +1235,21 @@ class DataTheme(Base):
         if seen is None:
             seen = set()
         if self in seen:  # Check if this specific instance has been seen
-            return {"data_theme_id": self.data_theme_id, 'label': self.label, "_is_recursive_ref": True}
+            return {
+                "data_theme_id": self.data_theme_id,
+                "label": self.label,
+                "_is_recursive_ref": True,
+            }
         return {
-            'data_theme_id': self.data_theme_id,
-            'code': self.code,
-            'label': self.label,
-            'description': self.description
+            "data_theme_id": self.data_theme_id,
+            "code": self.code,
+            "label": self.label,
+            "description": self.description,
         }
 
     def __str__(self):
         return self.label
-    
+
 
 class DataThemeStaging(Base):
     """Themes used for dataset classification.
@@ -1057,7 +1261,7 @@ class DataThemeStaging(Base):
     https://op.europa.eu/s/y52L
     """
 
-    __tablename__ = 'DataThemeStaging'
+    __tablename__ = "DataThemeStaging"
 
     data_theme_id = Column(Integer, primary_key=True, nullable=False)
     code = Column(String(255), nullable=False, unique=True)
@@ -1074,12 +1278,16 @@ class DataThemeStaging(Base):
         if seen is None:
             seen = set()
         if self in seen:  # Check if this specific instance has been seen
-            return {"data_theme_id": self.data_theme_id, 'label': self.label, "_is_recursive_ref": True}
+            return {
+                "data_theme_id": self.data_theme_id,
+                "label": self.label,
+                "_is_recursive_ref": True,
+            }
         return {
-            'data_theme_id': self.data_theme_id,
-            'code': self.code,
-            'label': self.label,
-            'description': self.description
+            "data_theme_id": self.data_theme_id,
+            "code": self.code,
+            "label": self.label,
+            "description": self.description,
         }
 
     def __str__(self):
@@ -1089,7 +1297,7 @@ class DataThemeStaging(Base):
 class Checksum(Base):
     """A value that allows the contents of a file to be authenticated."""
 
-    __tablename__ = 'Checksum'
+    __tablename__ = "Checksum"
 
     checksum_id = Column(Integer, primary_key=True, nullable=False)
     checksum_value = Column(String(255), nullable=False)
@@ -1107,19 +1315,19 @@ class Checksum(Base):
         if self in seen:  # Check if this specific instance has been seen before
             return {"checksum_id": self.checksum_id, "_is_recursive": True}
         return {
-            'checksum_id': self.checksum_id,
-            'checksum_value': self.checksum_value,
-            'algorithm': self.algorithm
+            "checksum_id": self.checksum_id,
+            "checksum_value": self.checksum_value,
+            "algorithm": self.algorithm,
         }
 
     def __str__(self):
         return f"{self.checksum_value} ({self.algorithm})"
-    
+
 
 class ChecksumStaging(Base):
     """A value that allows the contents of a file to be authenticated."""
 
-    __tablename__ = 'ChecksumStaging'
+    __tablename__ = "ChecksumStaging"
 
     checksum_id = Column(Integer, primary_key=True, nullable=False)
     checksum_value = Column(String(255), nullable=False)
@@ -1137,9 +1345,9 @@ class ChecksumStaging(Base):
         if self in seen:  # Check if this specific instance has been seen before
             return {"checksum_id": self.checksum_id, "_is_recursive": True}
         return {
-            'checksum_id': self.checksum_id,
-            'checksum_value': self.checksum_value,
-            'algorithm': self.algorithm
+            "checksum_id": self.checksum_id,
+            "checksum_value": self.checksum_value,
+            "algorithm": self.algorithm,
         }
 
     def __str__(self):
@@ -1149,7 +1357,7 @@ class ChecksumStaging(Base):
 class Keyword(Base):
     """A keyword or tag describing the Dataset."""
 
-    __tablename__ = 'Keyword'
+    __tablename__ = "Keyword"
     keyword_id = Column(Integer, primary_key=True, nullable=False)
     name = Column(String(50), nullable=False)
     slug = Column(String(50), nullable=True)
@@ -1164,13 +1372,12 @@ class Keyword(Base):
         if seen is None:
             seen = set()
         if self in seen:  # Check if this specific instance has been seen before
-            return {"keyword_id": self.keyword_id, "name": self.name, "_is_recursive": True}
-        return {
-            'keyword_id': self.keyword_id,
-            'name': self.name,
-            'slug': self.slug
-        }
-
+            return {
+                "keyword_id": self.keyword_id,
+                "name": self.name,
+                "_is_recursive": True,
+            }
+        return {"keyword_id": self.keyword_id, "name": self.name, "slug": self.slug}
 
     def __str__(self):
         return self.name
@@ -1199,12 +1406,12 @@ class Keyword(Base):
                     db_session.flush()
             db_keywords.append(db_keyword)
         return db_keywords
-    
+
 
 class KeywordStaging(Base):
     """A keyword or tag describing the Dataset."""
 
-    __tablename__ = 'KeywordStaging'
+    __tablename__ = "KeywordStaging"
     keyword_id = Column(Integer, primary_key=True, nullable=False)
     name = Column(String(50), nullable=False)
     slug = Column(String(50), nullable=True)
@@ -1219,12 +1426,12 @@ class KeywordStaging(Base):
         if seen is None:
             seen = set()
         if self in seen:  # Check if this specific instance has been seen before
-            return {"keyword_id": self.keyword_id, "name": self.name, "_is_recursive": True}
-        return {
-            'keyword_id': self.keyword_id,
-            'name': self.name,
-            'slug': self.slug
-        }
+            return {
+                "keyword_id": self.keyword_id,
+                "name": self.name,
+                "_is_recursive": True,
+            }
+        return {"keyword_id": self.keyword_id, "name": self.name, "slug": self.slug}
 
     def __str__(self):
         return self.name
@@ -1244,7 +1451,9 @@ class KeywordStaging(Base):
         db_keywords = []
         for keyword in keyword_names.split(","):
             keyword = keyword.lower().strip()
-            db_keyword = db_session.query(KeywordStaging).filter_by(name=keyword).first()
+            db_keyword = (
+                db_session.query(KeywordStaging).filter_by(name=keyword).first()
+            )
             if not db_keyword:
                 db_keyword = KeywordStaging(name=keyword)
                 if persist:
@@ -1261,12 +1470,15 @@ class Location(Base):
     contains spatial information,
 
     """
-    __tablename__ = 'Location'
-    location_id = Column(Integer, primary_key=True, nullable=False)
-    bbox = Column(Geometry(geometry_type='GEOMETRY', srid=-1), nullable=True)
-    centroid = Column(Geometry(geometry_type='POINT', srid=-1), nullable=True)
 
-    geometry = Column(Geometry(geometry_type="GEOMETRYCOLLECTION", srid=-1), nullable=False)
+    __tablename__ = "Location"
+    location_id = Column(Integer, primary_key=True, nullable=False)
+    bbox = Column(Geometry(geometry_type="GEOMETRY", srid=-1), nullable=True)
+    centroid = Column(Geometry(geometry_type="POINT", srid=-1), nullable=True)
+
+    geometry = Column(
+        Geometry(geometry_type="GEOMETRYCOLLECTION", srid=-1), nullable=False
+    )
 
     # datasets_at_location = relationship("Dataset", back_populates="dataset_spatial_coverage", lazy=False)
     @classmethod
@@ -1310,26 +1522,29 @@ class Location(Base):
             if geometry:
                 try:
                     geometry_shape = shapely.from_wkt(geometry)
-                except Exception as e:
-                    logging.error(f"Error: parsing WKT in add_or_update_location: {e} - {geometry}")
+                except Exception:
+                    logger.exception(
+                        f"Error: parsing WKT in add_or_update_location {geometry}"
+                    )
                     return None
 
                 if not geometry_shape.is_valid:
-                    logging.warn(
+                    logger.warning(
                         f"Warning: Geometry is invalid ({geometry_shape.geom_type}). Attempting to fix. Reason: "
-                        f"{explain_validity(geometry_shape)}")
+                        f"{explain_validity(geometry_shape)}"
+                    )
                     try:
                         geometry_shape = shapely.make_valid(geometry_shape)
 
-                    except Exception as e:
-                        logging.error(f"Error: during geometry buffering/fix: {e}")
+                    except Exception:
+                        logger.exception("Error: during geometry buffering/fix")
                         return None
 
                 if not geometry_shape.is_valid:
-                    logging.error(
-                        "Error: Geometry still invalid after make_valid. This might lead to indexing issues.")
+                    logger.error(
+                        "Error: Geometry still invalid after make_valid. This might lead to indexing issues."
+                    )
                     return None
-
 
                 # Make sure (Multi)Polygon geometries are compliant with GeoJSON winding order
                 geometry_shape = shapely.orient_polygons(geometry_shape)
@@ -1359,16 +1574,18 @@ class Location(Base):
         """
         try:
             zipfile_ob = zipfile.ZipFile(shapefile)
-            tmpdirname = None
             with tempfile.TemporaryDirectory() as tmpdirname:
                 shape_files = []
                 for zipped_shape_file in zipfile_ob.filelist:
                     if not zipped_shape_file.is_dir():
-                        extracted_shape_file = f'{tmpdirname}/{zipped_shape_file.filename.split("/")[-1]}'
-                        with open(extracted_shape_file, 'wb') as f:
+                        extracted_shape_file = (
+                            f"{tmpdirname}/{zipped_shape_file.filename.split('/')[-1]}"
+                        )
+                        with open(extracted_shape_file, "wb") as f:
                             f.write(zipfile_ob.read(zipped_shape_file.filename))
                             shape_files.append(extracted_shape_file)
 
+                # ruff: ignore[RUF015] - because .shp is not necessarily the first element
                 shape_file = [shp for shp in shape_files if shp.endswith(".shp")][0]
 
                 shape_dataframe = gpd.read_file(shape_file)
@@ -1376,13 +1593,15 @@ class Location(Base):
                 geoms = []
                 for idx, record in shape_dataframe.iterrows():
                     # Get the geometry from the record
-                    geometry = shape(record['geometry'])
+                    geometry = shape(record["geometry"])
                     geoms.append(geometry)
                     spatial_coverage_wkb = shapely.GeometryCollection(geoms)
                     spatial_coverage_wkt = shapely.to_wkt(spatial_coverage_wkb)
 
                     # To location
-                    return cls.add_or_update_location(geometry=spatial_coverage_wkt, persist=persist)
+                    return cls.add_or_update_location(
+                        geometry=spatial_coverage_wkt, persist=persist
+                    )
 
         finally:
             if os.path.exists(tmpdirname):
@@ -1397,9 +1616,9 @@ class Location(Base):
         :return:
         """
         shape_return = None
-        if field in self.__dict__.keys():
+        if field in self.__dict__.keys():  # noqa: SIM118
             wkb_value = str(self.__dict__.get(field, "POLYGON EMPTY"))
-            if wkb_value == 'None':
+            if wkb_value == "None":
                 spatial_coverage_wkb = shapely.GeometryCollection()
             else:
                 spatial_coverage_wkb = shapely.wkb.loads(wkb_value)
@@ -1440,19 +1659,23 @@ class Location(Base):
         #    data["datasets_at_location_ids"] = [d.dataset_id for d in self.datasets_at_location]
 
         return data
-    
+
+
 class LocationStaging(Base):
     """
     The location class, based on Range: dcterms:location
     contains spatial information,
 
     """
-    __tablename__ = 'LocationStaging'
-    location_id = Column(Integer, primary_key=True, nullable=False)
-    bbox = Column(Geometry(geometry_type='GEOMETRY', srid=-1), nullable=True)
-    centroid = Column(Geometry(geometry_type='POINT', srid=-1), nullable=True)
 
-    geometry = Column(Geometry(geometry_type="GEOMETRYCOLLECTION", srid=-1), nullable=False)
+    __tablename__ = "LocationStaging"
+    location_id = Column(Integer, primary_key=True, nullable=False)
+    bbox = Column(Geometry(geometry_type="GEOMETRY", srid=-1), nullable=True)
+    centroid = Column(Geometry(geometry_type="POINT", srid=-1), nullable=True)
+
+    geometry = Column(
+        Geometry(geometry_type="GEOMETRYCOLLECTION", srid=-1), nullable=False
+    )
 
     # datasets_at_location = relationship("Dataset", back_populates="dataset_spatial_coverage", lazy=False)
     @classmethod
@@ -1466,30 +1689,36 @@ class LocationStaging(Base):
         :param persist:
         :return:
         """
-        db_location = db_session.query(LocationStaging).filter_by(geometry=geometry).first()
+        db_location = (
+            db_session.query(LocationStaging).filter_by(geometry=geometry).first()
+        )
         if not db_location:
             db_location = LocationStaging()
             if geometry:
                 try:
                     geometry_shape = shapely.from_wkt(geometry)
-                except Exception as e:
-                    print(f"Error parsing WKT in add_or_update_location: {e} - {geometry}")
+                except Exception:
+                    logger.exception(
+                        f"Error parsing WKT in add_or_update_location {geometry}"
+                    )
                     return None
 
                 # --- CRITICAL VALIDITY CHECK AND FIX ---
                 if not geometry_shape.is_valid:
                     print(
                         f"Warning: Geometry is invalid ({geometry_shape.geom_type}). Attempting to fix. Reason: "
-                        f"{explain_validity(geometry_shape)}")
+                        f"{explain_validity(geometry_shape)}"
+                    )
                     try:
                         # buffer(0) is a common trick to fix invalid geometries
                         # In newer Shapely (2.0+), shapely.make_valid(geometry_shape) is more explicit
                         geometry_shape = geometry_shape.buffer(0)
                         if not geometry_shape.is_valid:
                             print(
-                                "Warning: Geometry still invalid after buffer(0). This might lead to indexing issues.")
-                    except Exception as e:
-                        print(f"Error during geometry buffering/fix: {e}")
+                                "Warning: Geometry still invalid after buffer(0). This might lead to indexing issues."
+                            )
+                    except Exception:
+                        logger.exception("Error during geometry buffering/fix")
                         return None  # Indicate failure if fix also fails
 
                 # Make sure (Multi)Polygon geometries are compliant with GeoJSON winding order
@@ -1520,16 +1749,18 @@ class LocationStaging(Base):
         """
         try:
             zipfile_ob = zipfile.ZipFile(shapefile)
-            tmpdirname = None
             with tempfile.TemporaryDirectory() as tmpdirname:
                 shape_files = []
                 for zipped_shape_file in zipfile_ob.filelist:
                     if not zipped_shape_file.is_dir():
-                        extracted_shape_file = f'{tmpdirname}/{zipped_shape_file.filename.split("/")[-1]}'
-                        with open(extracted_shape_file, 'wb') as f:
+                        extracted_shape_file = (
+                            f"{tmpdirname}/{zipped_shape_file.filename.split('/')[-1]}"
+                        )
+                        with open(extracted_shape_file, "wb") as f:
                             f.write(zipfile_ob.read(zipped_shape_file.filename))
                             shape_files.append(extracted_shape_file)
 
+                # ruff: ignore[RUF015] - because .shp is not necessarily the first element
                 shape_file = [shp for shp in shape_files if shp.endswith(".shp")][0]
 
                 shape_dataframe = gpd.read_file(shape_file)
@@ -1537,13 +1768,15 @@ class LocationStaging(Base):
                 geoms = []
                 for idx, record in shape_dataframe.iterrows():
                     # Get the geometry from the record
-                    geometry = shape(record['geometry'])
+                    geometry = shape(record["geometry"])
                     geoms.append(geometry)
                     spatial_coverage_wkb = GeometryCollection(geoms)
                     spatial_coverage_wkt = shapely.to_wkt(spatial_coverage_wkb)
 
                     # To location
-                    return cls.add_or_update_location(geometry=spatial_coverage_wkt, persist=persist)
+                    return cls.add_or_update_location(
+                        geometry=spatial_coverage_wkt, persist=persist
+                    )
 
         finally:
             if os.path.exists(tmpdirname):
@@ -1558,9 +1791,9 @@ class LocationStaging(Base):
         :return:
         """
         shape_return = None
-        if field in self.__dict__.keys():
+        if field in self.__dict__.keys():  # noqa: SIM118
             wkb_value = str(self.__dict__.get(field, "POLYGON EMPTY"))
-            if wkb_value == 'None':
+            if wkb_value == "None":
                 spatial_coverage_wkb = GeometryCollection()
             else:
                 spatial_coverage_wkb = shapely.wkb.loads(wkb_value)
@@ -1603,39 +1836,106 @@ class LocationStaging(Base):
         return data
 
 
-dataThemeCatalog = Table('dataThemeCatalog', Base.metadata,
-                         Column('data_theme_id', Integer, ForeignKey('DataTheme.data_theme_id'), primary_key=True),
-                         Column('catalog_id', Integer, ForeignKey('Catalog.catalog_id'), primary_key=True))
+dataThemeCatalog = Table(
+    "dataThemeCatalog",
+    Base.metadata,
+    Column(
+        "data_theme_id",
+        Integer,
+        ForeignKey("DataTheme.data_theme_id"),
+        primary_key=True,
+    ),
+    Column("catalog_id", Integer, ForeignKey("Catalog.catalog_id"), primary_key=True),
+)
 
-dataThemeCatalogStaging = Table('dataThemeCatalogStaging', Base.metadata,
-                         Column('data_theme_id', Integer, ForeignKey('DataThemeStaging.data_theme_id'), primary_key=True),
-                         Column('catalog_id', Integer, ForeignKey('CatalogStaging.catalog_id'), primary_key=True))
+dataThemeCatalogStaging = Table(
+    "dataThemeCatalogStaging",
+    Base.metadata,
+    Column(
+        "data_theme_id",
+        Integer,
+        ForeignKey("DataThemeStaging.data_theme_id"),
+        primary_key=True,
+    ),
+    Column(
+        "catalog_id", Integer, ForeignKey("CatalogStaging.catalog_id"), primary_key=True
+    ),
+)
 
-datasetDataTheme = Table('datasetDataTheme', Base.metadata,
-                         Column('data_theme_id', Integer, ForeignKey('DataTheme.data_theme_id'), primary_key=True),
-                         Column('dataset_id', Integer, ForeignKey('Dataset.dataset_id'), primary_key=True))
+datasetDataTheme = Table(
+    "datasetDataTheme",
+    Base.metadata,
+    Column(
+        "data_theme_id",
+        Integer,
+        ForeignKey("DataTheme.data_theme_id"),
+        primary_key=True,
+    ),
+    Column("dataset_id", Integer, ForeignKey("Dataset.dataset_id"), primary_key=True),
+)
 
-datasetDataThemeStaging = Table('datasetDataThemeStaging', Base.metadata,
-                         Column('data_theme_id', Integer, ForeignKey('DataThemeStaging.data_theme_id'), primary_key=True),
-                         Column('dataset_id', Integer, ForeignKey('DatasetStaging.dataset_id'), primary_key=True))
+datasetDataThemeStaging = Table(
+    "datasetDataThemeStaging",
+    Base.metadata,
+    Column(
+        "data_theme_id",
+        Integer,
+        ForeignKey("DataThemeStaging.data_theme_id"),
+        primary_key=True,
+    ),
+    Column(
+        "dataset_id", Integer, ForeignKey("DatasetStaging.dataset_id"), primary_key=True
+    ),
+)
 
-datasetKeyword = Table('datasetKeyword', Base.metadata,
-                       Column('keyword_id', Integer, ForeignKey('Keyword.keyword_id'), primary_key=True),
-                       Column('dataset_id', Integer, ForeignKey('Dataset.dataset_id'), primary_key=True))
+datasetKeyword = Table(
+    "datasetKeyword",
+    Base.metadata,
+    Column("keyword_id", Integer, ForeignKey("Keyword.keyword_id"), primary_key=True),
+    Column("dataset_id", Integer, ForeignKey("Dataset.dataset_id"), primary_key=True),
+)
 
-datasetKeywordStaging = Table('datasetKeywordStaging', Base.metadata,
-                       Column('keyword_id', Integer, ForeignKey('KeywordStaging.keyword_id'), primary_key=True),
-                       Column('dataset_id', Integer, ForeignKey('DatasetStaging.dataset_id'), primary_key=True))
+datasetKeywordStaging = Table(
+    "datasetKeywordStaging",
+    Base.metadata,
+    Column(
+        "keyword_id", Integer, ForeignKey("KeywordStaging.keyword_id"), primary_key=True
+    ),
+    Column(
+        "dataset_id", Integer, ForeignKey("DatasetStaging.dataset_id"), primary_key=True
+    ),
+)
 
-dataserviceMediaType = Table('dataserviceMediaType', Base.metadata,
-                             Column('mediatype_id', Integer, ForeignKey('MediaType.mediatype_id'), primary_key=True),
-                             Column('dataservice_id', Integer, ForeignKey('DataService.dataservice_id'),
-                                    primary_key=True))
+dataserviceMediaType = Table(
+    "dataserviceMediaType",
+    Base.metadata,
+    Column(
+        "mediatype_id", Integer, ForeignKey("MediaType.mediatype_id"), primary_key=True
+    ),
+    Column(
+        "dataservice_id",
+        Integer,
+        ForeignKey("DataService.dataservice_id"),
+        primary_key=True,
+    ),
+)
 
-dataserviceMediaTypeStaging = Table('dataserviceMediaTypeStaging', Base.metadata,
-                             Column('mediatype_id', Integer, ForeignKey('MediaTypeStaging.mediatype_id'), primary_key=True),
-                             Column('dataservice_id', Integer, ForeignKey('DataServiceStaging.dataservice_id'),
-                                    primary_key=True))
+dataserviceMediaTypeStaging = Table(
+    "dataserviceMediaTypeStaging",
+    Base.metadata,
+    Column(
+        "mediatype_id",
+        Integer,
+        ForeignKey("MediaTypeStaging.mediatype_id"),
+        primary_key=True,
+    ),
+    Column(
+        "dataservice_id",
+        Integer,
+        ForeignKey("DataServiceStaging.dataservice_id"),
+        primary_key=True,
+    ),
+)
 
 # class CatalogRecord(models.Model):
 #     """A description of a Dataset's entry in the Catalogue.
@@ -1662,4 +1962,3 @@ dataserviceMediaTypeStaging = Table('dataserviceMediaTypeStaging', Base.metadata
 #    __tablename__ = 'DataSetSeries'
 #
 #    pass
-

@@ -1,15 +1,23 @@
-from datetime import datetime, timedelta
 import random
 
 import shapely
+from faker import Faker  # Used for generating realistic-looking data
 from shapely.geometry.collection import GeometryCollection
 from shapely.geometry.polygon import Polygon
 
-from application.models import LicenseDocument, Location, Agent, Dataset, Keyword, Catalog, DataTheme
-from faker import Faker # Used for generating realistic-looking data
+from application.models import (
+    Agent,
+    Catalog,
+    Dataset,
+    DataTheme,
+    Keyword,
+    LicenseDocument,
+    Location,
+)
 
 # Initialize Faker for generating mock data
 fake = Faker()
+
 
 class MockObjects:
     def __init__(self, db_session=None):
@@ -32,7 +40,9 @@ class MockObjects:
         dataset.language = random.choice(["en", "nl", "fr", "de"])
         dataset.title = f"{fake.catch_phrase()} - {dataset_id_prefix}"
         dataset.description = fake.paragraph(nb_sentences=5)
-        dataset.resource_type = random.choice(["Dataset", "Image Collection", "Sensor Data", "Survey Results"])
+        dataset.resource_type = random.choice(
+            ["Dataset", "Image Collection", "Sensor Data", "Survey Results"]
+        )
 
         # Agents
         creator_email = fake.email()
@@ -43,7 +53,9 @@ class MockObjects:
         dataset.creator = Agent.add_or_update_agent(mbox=creator_email)
         dataset.dataset_contact_point = Agent.add_or_update_agent(mbox=contact_email)
         dataset.dataset_publisher = Agent.add_or_update_agent(mbox=publisher_email)
-        dataset.dataset_metadata_provider = Agent.add_or_update_agent(mbox=metadata_provider_email)
+        dataset.dataset_metadata_provider = Agent.add_or_update_agent(
+            mbox=metadata_provider_email
+        )
 
         # Keywords
         num_keywords = random.randint(1, 3)
@@ -66,22 +78,36 @@ class MockObjects:
             points.append((lon, lat))
         polygon = Polygon(points)
         geometry_wkt = shapely.to_wkt(GeometryCollection([polygon]))
-        dataset.dataset_spatial_coverage = Location.add_or_update_location(geometry=geometry_wkt)
+        dataset.dataset_spatial_coverage = Location.add_or_update_location(
+            geometry=geometry_wkt
+        )
 
-        dataset.temporal_coverage_start = fake.date_time_between(start_date="-5y", end_date="-3y")
-        dataset.temporal_coverage_end = fake.date_time_between(start_date="-2y", end_date="now")
-        dataset.temporal_resolution = random.choice(["P1D", "P1W", "P1M", "P1Y"]) # Daily, Weekly, Monthly, Yearly
-        dataset.spatial_resolution = random.choice(["1m", "10m", "100m", "1km", "Global", "Local"])
-        dataset.taxonomic_coverage = random.choice(["Mammals", "Birds", "Insects", "Plants", "Fungi", "Bacteria", "N/A"])
+        dataset.temporal_coverage_start = fake.date_time_between(
+            start_date="-5y", end_date="-3y"
+        )
+        dataset.temporal_coverage_end = fake.date_time_between(
+            start_date="-2y", end_date="now"
+        )
+        dataset.temporal_resolution = random.choice(
+            ["P1D", "P1W", "P1M", "P1Y"]
+        )  # Daily, Weekly, Monthly, Yearly
+        dataset.spatial_resolution = random.choice(
+            ["1m", "10m", "100m", "1km", "Global", "Local"]
+        )
+        dataset.taxonomic_coverage = random.choice(
+            ["Mammals", "Birds", "Insects", "Plants", "Fungi", "Bacteria", "N/A"]
+        )
         dataset.access_rights = random.choice(["OPEN", "RESTRICTED", "EMBARGOED"])
 
         # License
         license_code = random.choice(["CC-BY-4.0", "CC0-1.0", "MIT", "ODC-BY"])
         dataset.dataset_license = LicenseDocument(code=license_code)
-        self.db_session.add(dataset.dataset_license) # Add to mock session
+        self.db_session.add(dataset.dataset_license)  # Add to mock session
 
         # Catalog
-        catalog_name = random.choice(["General Data Catalog", "Environmental Data Hub", "Research Archive"])
+        catalog_name = random.choice(
+            ["General Data Catalog", "Environmental Data Hub", "Research Archive"]
+        )
         catalog_obj = Catalog(title=catalog_name)
         self.db_session.add(catalog_obj)
         dataset.dataset_catalog = catalog_obj
@@ -112,7 +138,7 @@ class MockObjects:
 
         mock_datasets = []
         print("Generating 10 mock datasets...")
-        for i in range(1, number+1):
+        for i in range(1, number + 1):
             dataset = self.create_mock_dataset(f"ds-{dataset_id_prefix}-{i}")
             mock_datasets.append(dataset)
             print(f"Generated Dataset {i}: {dataset.title}")
@@ -141,15 +167,14 @@ class DBSessionMock:
     :vartype _catalogs: dict
     """
 
-    _agents = {} # To store mock agents by mbox
-    _locations = {} # To store mock locations by geometry WKT
-    _keywords = {} # To store mock keywords by name
-    _datatypes = {} # To store mock datatypes by name
-    _licenses = {} # To store mock licenses by code
-    _catalogs = {} # To store mock catalogs by name
-
     def __init__(self):
         self._current_query_cls = None
+        self._agents = {}  # To store mock agents by mbox
+        self._locations = {}  # To store mock locations by geometry WKT
+        self._keywords = {}  # To store mock keywords by name
+        self._datatypes = {}  # To store mock datatypes by name
+        self._licenses = {}  # To store mock licenses by code
+        self._catalogs = {}  # To store mock catalogs by name
 
     def query(self, cls):
         """
@@ -176,7 +201,7 @@ class DBSessionMock:
             return self._licenses.values()
         elif cls == Catalog:
             return self._catalogs.values()
-        return self # Allow chaining for filter_by
+        return self  # Allow chaining for filter_by
 
     def filter_by(self, **kwargs):
         """
@@ -191,20 +216,20 @@ class DBSessionMock:
         :returns: The mock session object itself to allow chaining.
         :rtype: :class:`DBSessionMock`
         """
-        if 'mbox' in kwargs:
-            self._current_result = [self._agents.get(kwargs['mbox'])]
-        elif 'geometry' in kwargs:
-            self._current_result = [self._locations.get(kwargs['geometry'])]
-        elif 'name' in kwargs and self._current_query_cls == Keyword:
-            self._current_result = [self._keywords.get(kwargs['name'])]
-        elif 'name' in kwargs and self._current_query_cls == DataTheme:
-            self._current_result = [self._datatypes.get(kwargs['name'])]
-        elif 'code' in kwargs and self._current_query_cls == LicenseDocument:
-            self._current_result = [self._licenses.get(kwargs['code'])]
-        elif 'name' in kwargs and self._current_query_cls == Catalog:
-            self._current_result = [self._catalogs.get(kwargs['name'])]
+        if "mbox" in kwargs:
+            self._current_result = [self._agents.get(kwargs["mbox"])]
+        elif "geometry" in kwargs:
+            self._current_result = [self._locations.get(kwargs["geometry"])]
+        elif "name" in kwargs and self._current_query_cls == Keyword:
+            self._current_result = [self._keywords.get(kwargs["name"])]
+        elif "name" in kwargs and self._current_query_cls == DataTheme:
+            self._current_result = [self._datatypes.get(kwargs["name"])]
+        elif "code" in kwargs and self._current_query_cls == LicenseDocument:
+            self._current_result = [self._licenses.get(kwargs["code"])]
+        elif "name" in kwargs and self._current_query_cls == Catalog:
+            self._current_result = [self._catalogs.get(kwargs["name"])]
         else:
-            self._current_result = [] # No specific filter applied
+            self._current_result = []  # No specific filter applied
 
         return self
 
@@ -231,7 +256,7 @@ class DBSessionMock:
         if isinstance(obj, Agent):
             if obj.mbox:
                 self._agents[obj.mbox] = obj
-            else: # Assign a dummy mbox if not provided
+            else:  # Assign a dummy mbox if not provided
                 obj.mbox = f"mock_agent_{len(self._agents) + 1}@example.com"
                 self._agents[obj.mbox] = obj
             if not obj.agent_id:
@@ -263,7 +288,7 @@ class DBSessionMock:
 
         In this mock, this method does nothing.
         """
-        pass # No actual commit in mock
+        # No actual commit in mock
 
     def flush(self):
         """
@@ -271,6 +296,4 @@ class DBSessionMock:
 
         In this mock, this method does nothing.
         """
-        pass # No actual flush in mock
-
-
+        # No actual flush in mock

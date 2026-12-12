@@ -7,15 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## Added
+### Added
 
 - Add pull request and issue templates
+- Add Github action to check linting and formatting when creating a PR
 
 ### Changed
 
 - Update SURF's SRAM application connection to fix login procedure on `data.lter-nl.nl`
 - Update default application port to 8000
 - Update SURF redirect URI for local development environment
+
+### Fixed
+
+- Lint and format files with Ruff
 
 ## [0.8.0] - 2026-10-03
 

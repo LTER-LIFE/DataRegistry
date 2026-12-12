@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-03 16:05+0200\n"
+"POT-Creation-Date: 2026-12-02 17:59+0100\n"
 "PO-Revision-Date: 2026-07-18 17:44+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: nl\n"
@@ -18,46 +18,48 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: application/forms.py:84
+#: application/forms.py:90
 #, python-format
 msgid ""
 "One of the fields \"%(other_field)s\" or \"%(field)s\" should be filled "
 "in form"
-msgstr "Eén van de velden \"%(other_field)s\" of \"%(field)s\" moet worden ingevuld"
+msgstr ""
+"Eén van de velden \"%(other_field)s\" of \"%(field)s\" moet worden "
+"ingevuld"
 
-#: application/forms.py:104 application/forms.py:115 application/forms.py:130
-#: application/forms.py:480 application/forms.py:491 application/forms.py:506
+#: application/forms.py:116 application/forms.py:139 application/forms.py:169
+#: application/forms.py:655 application/forms.py:678 application/forms.py:708
 #: application/templates/instructions.html:3197
 #: application/templates/instructions.html:3268
 #: application/templates/instructions.html:3300
 msgid "Name"
 msgstr "Naam"
 
-#: application/forms.py:104 application/forms.py:480
+#: application/forms.py:118 application/forms.py:657
 msgid "Your first and last name."
 msgstr "Jouw voornaam en achternaam."
 
-#: application/forms.py:105 application/forms.py:118 application/forms.py:134
-#: application/forms.py:481 application/forms.py:494 application/forms.py:510
+#: application/forms.py:121 application/forms.py:147 application/forms.py:178
+#: application/forms.py:660 application/forms.py:686 application/forms.py:717
 #: application/templates/instructions.html:3201
 #: application/templates/instructions.html:3259
 #: application/templates/instructions.html:3325
 msgid "Organisation name"
 msgstr "Organisatie naam"
 
-#: application/forms.py:106 application/forms.py:482
+#: application/forms.py:123 application/forms.py:662
 msgid "The name of the organisation you are affiliated with."
 msgstr "De naam van de organisatie waaraan je verbonden bent."
 
-#: application/forms.py:107 application/forms.py:124 application/forms.py:137
-#: application/forms.py:483 application/forms.py:500 application/forms.py:513
+#: application/forms.py:126 application/forms.py:158 application/forms.py:185
+#: application/forms.py:665 application/forms.py:697 application/forms.py:724
 #: application/templates/instructions.html:3228
 #: application/templates/instructions.html:3272
 #: application/templates/instructions.html:3329
 msgid "Email address"
 msgstr "E-mailadres"
 
-#: application/forms.py:108 application/forms.py:484
+#: application/forms.py:129 application/forms.py:668
 msgid ""
 "This email address may serve as a point of contact for LTER-LIFE in case "
 "there are questions about the metadata form you are currently submitting."
@@ -70,7 +72,7 @@ msgstr ""
 "toestemming aan LTER-LIFE om het emailadres te tonen op de LTER-NL Data "
 "Registry."
 
-#: application/forms.py:116 application/forms.py:492
+#: application/forms.py:142 application/forms.py:681
 msgid ""
 "If the creator of the dataset is a person, please provide their first and"
 " last name."
@@ -78,7 +80,7 @@ msgstr ""
 "Als de vervaardiger van de dataset een persoon is, vul dan a.u.b. hun "
 "voornaam en achternaam in."
 
-#: application/forms.py:119 application/forms.py:495
+#: application/forms.py:150 application/forms.py:689
 msgid ""
 "If the creator of the dataset is an organisation, provide the name of the"
 " organisation here. If the creator of the dataset is a person, provide "
@@ -89,7 +91,7 @@ msgstr ""
 "persoon is, vul dan de naam van de organisatie in waarmee die verbonden "
 "is."
 
-#: application/forms.py:124 application/forms.py:500
+#: application/forms.py:160 application/forms.py:699
 msgid ""
 "If the creator of the dataset is a person, please provide their email "
 "address. NB: by providing this email address, you give consent to LTER-"
@@ -100,7 +102,7 @@ msgstr ""
 "toestemming aan LTER-LIFE om het e-mailadres te tonen op de LTER-NL Data "
 "Registry."
 
-#: application/forms.py:131 application/forms.py:507
+#: application/forms.py:172 application/forms.py:711
 msgid ""
 "If the contact point of the dataset is a person, please provide their "
 "first and last name. If the contact point of the dataset is a position, "
@@ -110,11 +112,11 @@ msgstr ""
 "voornaamen achternaam in. Als het contactpunt een rol is, de naam van die"
 " rol."
 
-#: application/forms.py:135 application/forms.py:511
+#: application/forms.py:181 application/forms.py:720
 msgid "The name of the organisation the contact point is affiliated with."
 msgstr "De naam van de organisatie waaraan het contactpunt is verbonden."
 
-#: application/forms.py:138 application/forms.py:514
+#: application/forms.py:188 application/forms.py:727
 msgid ""
 "This email address may serve as a point of contact for users of the LTER-"
 "NL Data Registry in case they have questions about the dataset. NB: by "
@@ -126,12 +128,12 @@ msgstr ""
 "door dit e-mailadres in te vullen, geef je toestemming aan LTER-LIFE om "
 "het e-mailadres te tonen op de LTER-NL Data Registry."
 
-#: application/forms.py:144 application/forms.py:520
+#: application/forms.py:197 application/forms.py:736
 #: application/templates/instructions.html:3334
 msgid "Title"
 msgstr "Titel"
 
-#: application/forms.py:144 application/forms.py:520
+#: application/forms.py:200 application/forms.py:739
 msgid ""
 "A brief description of the dataset. Recommended to include: subject, "
 "location, time period."
@@ -139,13 +141,13 @@ msgstr ""
 "Een korte omschrijving van de dataset. Het wordt aanbevolen om het "
 "onderwerp, de locatie en de tijdsperiode in de titel op te nemen."
 
-#: application/forms.py:147 application/forms.py:523
+#: application/forms.py:206 application/forms.py:745
 #: application/templates/dataset_detail.html:22
 #: application/templates/instructions.html:3357
 msgid "Description"
 msgstr "Beschrijving"
 
-#: application/forms.py:148 application/forms.py:524
+#: application/forms.py:209 application/forms.py:748
 msgid ""
 "A description of the contents of the dataset. The description will be "
 "used by full-text searches, and it should be rich with descriptive text. "
@@ -168,13 +170,13 @@ msgstr ""
 "verzameld, waar en wanneer. Een algemene beschrijving van de methoden van"
 " dataverzameling en gemeten variabelen wordt aanbevolen."
 
-#: application/forms.py:159 application/forms.py:535
+#: application/forms.py:223 application/forms.py:762
 #: application/templates/dataset_detail.html:77
 #: application/templates/instructions.html:3370
 msgid "Keywords"
 msgstr "Trefwoorden"
 
-#: application/forms.py:159 application/forms.py:535
+#: application/forms.py:225 application/forms.py:764
 msgid ""
 "Commonly used words or phrases to describe the dataset. Format: separate "
 "keywords by a comma."
@@ -182,13 +184,13 @@ msgstr ""
 "Trefwoorden zijn algemeen gebruikte kernwoorden om een dataset te "
 "beschrijven. Format: scheid trefwoorden door een komma."
 
-#: application/forms.py:164 application/forms.py:540
+#: application/forms.py:233 application/forms.py:772
 #: application/templates/dataset_detail.html:82
 #: application/templates/instructions.html:3413
 msgid "Resource type"
 msgstr "Type"
 
-#: application/forms.py:165 application/forms.py:541
+#: application/forms.py:236 application/forms.py:775
 msgid ""
 "The nature of the dataset. Examples include but are not limited to: "
 "observational data, experimental data, remotely sensed data, sounds, "
@@ -198,13 +200,13 @@ msgstr ""
 " data, genomische data, geospatiale data, observatiedata, simulatiedata, "
 "onderzoeksdata, afbeelding, geluid."
 
-#: application/forms.py:169 application/forms.py:545
+#: application/forms.py:243 application/forms.py:782
 #: application/templates/dataset_detail.html:114
 #: application/templates/instructions.html:3440
 msgid "License"
 msgstr "Licentie"
 
-#: application/forms.py:169 application/forms.py:545
+#: application/forms.py:245 application/forms.py:784
 msgid ""
 "The license determines what rights may be available to users when using "
 "the dataset. Recommend to choose one of the Creative Commons licenses. "
@@ -217,13 +219,13 @@ msgstr ""
 "bijvoorbeeld: CC0, CC-BY, CC-BY-NC. Zie  https://creativecommons.org"
 "/share-your-work/cclicenses/ voor meer Creative Commons licenties."
 
-#: application/forms.py:175 application/forms.py:551
+#: application/forms.py:254 application/forms.py:793
 #: application/templates/dataset_detail.html:119
 #: application/templates/instructions.html:3469
 msgid "Access rights"
 msgstr "Toegangsrechten"
 
-#: application/forms.py:177 application/forms.py:552
+#: application/forms.py:257 application/forms.py:796
 msgid ""
 "Information that indicates how the dataset can be accessed. Recommended "
 "to choose one of: embargoed access, metadata only access, open access, "
@@ -236,12 +238,12 @@ msgstr ""
 " informatie zie: https://vocabularies.coar-"
 "repositories.org/access_rights/."
 
-#: application/forms.py:182 application/forms.py:557
+#: application/forms.py:265 application/forms.py:804
 #: application/templates/instructions.html:3495
 msgid "Publisher name"
 msgstr "Uitgever"
 
-#: application/forms.py:183 application/forms.py:558
+#: application/forms.py:268 application/forms.py:807
 msgid ""
 "The organisation that made a citable version of the dataset available "
 "online. Examples include but are not limited to: GBIF, Dataverse NL, "
@@ -251,24 +253,24 @@ msgstr ""
 "versie van de dataset beschikbaar heeft gemaakt. Bijvoorbeeld: GBIF, "
 "Dataverse NL, Zenodo, Dryad, Figshare."
 
-#: application/forms.py:187 application/forms.py:562
+#: application/forms.py:275 application/forms.py:814
 #: application/templates/instructions.html:3523
 msgid "Dataset ID"
 msgstr "Dataset ID"
 
-#: application/forms.py:187 application/forms.py:562
+#: application/forms.py:278 application/forms.py:817
 msgid "DOI or other unique identifier associated with the published dataset."
 msgstr ""
 "DOI of een andere unieke identificatie voor een dataset verstrekt door "
 "een uitgever."
 
-#: application/forms.py:191 application/forms.py:566
+#: application/forms.py:283 application/forms.py:822
 #: application/templates/dataset_detail.html:134
 #: application/templates/instructions.html:3544
 msgid "Landing page"
 msgstr "Landingspagina"
 
-#: application/forms.py:191 application/forms.py:566
+#: application/forms.py:286 application/forms.py:825
 msgid ""
 "The web page (URL) that can be navigated to in a web browser to gain "
 "access to the dataset."
@@ -276,12 +278,12 @@ msgstr ""
 "De landingspagina is de webpagina (URL) waar een gebruiker naartoe kan "
 "navigeren om toegang te krijgen tot een dataset."
 
-#: application/forms.py:195 application/forms.py:570
+#: application/forms.py:293 application/forms.py:832
 #: application/templates/instructions.html:3569
 msgid "Start date"
 msgstr "Startdatum"
 
-#: application/forms.py:196 application/forms.py:571
+#: application/forms.py:296 application/forms.py:835
 msgid ""
 "The period of time when the data collection started. Format: either YYYY "
 "or YYYY-MM-DD."
@@ -289,12 +291,12 @@ msgstr ""
 "De tijd wanneer de dataverzameling gestart is. Format: een viercijferig "
 "jaar (YYYY) of een volledige datum (YYYY-MM-DD)."
 
-#: application/forms.py:198 application/forms.py:573
+#: application/forms.py:301 application/forms.py:840
 #: application/templates/instructions.html:3586
 msgid "End date"
 msgstr "Einddatum"
 
-#: application/forms.py:199 application/forms.py:574
+#: application/forms.py:304 application/forms.py:843
 msgid ""
 "The period of time when the data collection ended. NB: If data collection"
 " is ongoing, leave empty or select the latest period of time that is "
@@ -306,13 +308,13 @@ msgstr ""
 "versie van de dataset als einddatum gebruiken of dit veld open laten. "
 "Format: een viercijferig jaar (YYYY) of een volledige datum (YYYY-MM-DD)."
 
-#: application/forms.py:204 application/forms.py:579
+#: application/forms.py:312 application/forms.py:851
 #: application/templates/dataset_detail.html:109
 #: application/templates/instructions.html:3607
 msgid "Temporal resolution"
 msgstr "Tijdresolutie"
 
-#: application/forms.py:205 application/forms.py:580
+#: application/forms.py:315 application/forms.py:854
 msgid ""
 "The temporal resolution of the dataset is the minimum temporal separation"
 " between records in the dataset."
@@ -320,12 +322,12 @@ msgstr ""
 "De tijdresolutie is de minimale afstand in tijd tussen twee records in de"
 " dataset."
 
-#: application/forms.py:208 application/forms.py:583
+#: application/forms.py:321 application/forms.py:860
 #: application/templates/instructions.html:3625
 msgid "Spatial coverage"
 msgstr "Ruimtelijke dekking"
 
-#: application/forms.py:209 application/forms.py:584
+#: application/forms.py:324 application/forms.py:863
 msgid ""
 "The spatial extent that is covered by the dataset. Use the interactive "
 "map to draw the study area of your dataset."
@@ -333,11 +335,11 @@ msgstr ""
 "Het geografische gebied waarop de dataset betrekking heeft. Gebruik de "
 "interactieve kaart om het studiegebied van jouw dataset in te tekenen."
 
-#: application/forms.py:212 application/forms.py:587
+#: application/forms.py:330 application/forms.py:869
 msgid "Spatial coverage from file"
 msgstr "Ruimtelijke dekking op basis van een bestand"
 
-#: application/forms.py:213 application/forms.py:588
+#: application/forms.py:333 application/forms.py:872
 msgid ""
 "The spatial extent that is covered by the dataset. Upload a zip file "
 "containing the 4 files that make up a shapefile (i.e., .shp, .shx, .dbf, "
@@ -347,13 +349,13 @@ msgstr ""
 "zipbestand met daarin de 4 bestanden die samen een shapefile maken "
 "(d.w.z., .shp, .shx, .dbf, .prj)."
 
-#: application/forms.py:217 application/forms.py:592
+#: application/forms.py:340 application/forms.py:879
 #: application/templates/dataset_detail.html:87
 #: application/templates/instructions.html:3666
 msgid "Spatial resolution"
 msgstr "Ruimtelijke resolutie"
 
-#: application/forms.py:217 application/forms.py:592
+#: application/forms.py:342 application/forms.py:881
 msgid ""
 "If the dataset contains data acquired over a range of spatial locations "
 "during each collection period, document the minimum spatial separation "
@@ -363,13 +365,13 @@ msgstr ""
 "noteer dan de minimale ruimtelijke resolutie tussen records in de "
 "dataset."
 
-#: application/forms.py:223 application/forms.py:598
+#: application/forms.py:351 application/forms.py:890
 #: application/templates/dataset_detail.html:92
 #: application/templates/instructions.html:3696
 msgid "Taxonomic coverage"
 msgstr "Taxonomische dekking"
 
-#: application/forms.py:223 application/forms.py:598
+#: application/forms.py:353 application/forms.py:892
 msgid ""
 "If applicable, taxonomic coverage is a description of the taxa "
 "represented in the dataset. May be as generic as 'small passerines' or as"
@@ -380,70 +382,70 @@ msgstr ""
 " omschrijving zoals 'kleine zangvogels' tot het beschrijven van een lijst"
 " met soorten."
 
-#: application/forms.py:229 application/forms.py:604
+#: application/forms.py:362 application/forms.py:901
 #: application/templates/instructions.html:3156
 msgid "Metadata submission date"
 msgstr "Registratiedatum"
 
-#: application/forms.py:229 application/forms.py:604
+#: application/forms.py:364 application/forms.py:903
 msgid "Date of registration of your dataset in the LTER-NL Data Registry."
 msgstr ""
 "De datum waarop de dataset in de LTER-NL Data Registry geregistreerd "
 "wordt."
 
-#: application/forms.py:232 application/forms.py:607
+#: application/forms.py:369 application/forms.py:908
 #: application/templates/instructions.html:3165
 msgid "Language"
 msgstr "Taal"
 
-#: application/forms.py:233 application/forms.py:608
+#: application/forms.py:372 application/forms.py:911
 msgid "Language used in this form"
 msgstr "De taal waarin het formulier ingevuld wordt."
 
-#: application/forms.py:235 application/forms.py:610
+#: application/forms.py:376 application/forms.py:915
 msgid "Terms and conditions"
 msgstr "Voorwaarden"
 
-#: application/forms.py:235 application/forms.py:610
+#: application/forms.py:377 application/forms.py:916
 msgid "Yes, I have read and agree to the terms and conditions."
 msgstr "Ja, ik heb de voorwaarden gelezen en ik ga hiermee akkoord."
 
-#: application/forms.py:236 application/forms.py:611
+#: application/forms.py:378 application/forms.py:917
 msgid "Please answer Yes to proceed"
 msgstr "Antwoord 'Ja' om door te gaan"
 
-#: application/forms.py:241 application/forms.py:616
+#: application/forms.py:384 application/forms.py:923
 msgid "Submit dataset"
 msgstr "Dien dataset in"
 
-#: application/forms.py:401
+#: application/forms.py:577
 msgid "Paste dataset URL here..."
 msgstr "Plak hier de dataset URL..."
 
-#: application/routes.py:170 application/routes.py:230
+#: application/routes.py:205 application/routes.py:274
 msgid "Register your dataset"
 msgstr "Registreer jouw dataset"
 
-#: application/routes.py:185
+#: application/routes.py:222
 msgid "Invalid form"
 msgstr "Ongeldig formulier"
 
-#: application/routes.py:215
+#: application/routes.py:252
 msgid "LLM Prefilled dataset"
 msgstr "Vooraf ingevulde dataset door de LLM"
 
-#: application/routes.py:308
+#: application/routes.py:366
 msgid "Your download list"
 msgstr "Jouw download lijst"
 
-#: application/routes.py:321
+#: application/routes.py:381
 #, python-format
 msgid "Dataset \"%(title)s\" added to the %(link_start)sDownload list%(link_end)s"
 msgstr ""
 "Dataset \"%(title)s\" toegevoegd aan de %(link_start)sDownload "
 "lijst%(link_end)s"
 
-#: application/routes.py:343
+#: application/routes.py:404
 #, python-format
 msgid ""
 "Dataset \"%(title)s\" removed from the %(link_start)sDownload "
@@ -452,7 +454,7 @@ msgstr ""
 "Dataset \"%(title)s\" verwijderd van de %(link_start)sDownload "
 "lijst%(link_end)s"
 
-#: application/routes.py:580
+#: application/routes.py:668
 msgid "About the LTER-NL Data Registry"
 msgstr "Over de LTER-NL Data Registry"
 
