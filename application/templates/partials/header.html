@@ -52,15 +52,6 @@
 
                     <li class="nav-item">
                       <a
-                        class="nav-link {% if request.path == url_for('main_bp.stage_dataset') %}active{% endif %}"
-                        href="{{ url_for('main_bp.stage_dataset') }}"
-                      >
-                          {{ _('Register dataset') }}
-                      </a>
-                    </li>
-
-                    <li class="nav-item">
-                      <a
                         class="nav-link {% if request.path == url_for('main_bp.download_list') %}active{% endif %}"
                         href="{{ url_for('main_bp.download_list') }}"
                       >
@@ -77,9 +68,45 @@
                           {{ _('About') }}
                       </a>
                     </li>
+
+                    <li class="nav-item">
+                      <button class="btn--add-to-registry btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-add-to-registry">
+                          {{ _('Add to registry') }}
+                      </button>
+                    </li>
                   </ul>
                 </div>
             </nav>
         </div>
+    </div>
+
+    <div id="modal-add-to-registry" class="modal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title h3 mb-0">{{ _('Add to registry') }}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="d-grid gap-2 add-to-registry-options">
+              <a
+                class="btn fw-normal border rounded-2 text-start"
+                href="{{ url_for('main_bp.stage_dataset') }}"
+              >
+                  <span class="fw-semibold lead">{{ _('Dataset') }}</span><br>
+                  Register a dataset...
+              </a>
+
+              <a
+                class="btn fw-normal border rounded-2 text-start"
+                href="{{ url_for('main_bp.stage_dataset') }}"
+              >
+                  <span class="fw-semibold lead">{{ _('Research site') }}</span><br>
+                  Describe a research site...
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 </header>

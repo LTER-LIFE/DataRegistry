@@ -57,3 +57,14 @@
     margin: 0.5rem 0 0.5rem 0.75rem;
   }
 }
+
+.btn--add-to-registry {
+  --bs-btn-padding-x: 1rem;
+	--bs-btn-padding-y: 0.5rem;
+  --bs-btn-font-size: var(--bs-body-font-size);
+}
+
+.add-to-registry-options .btn:focus,
+.add-to-registry-options .btn:hover {
+  background-color: var(--ldr-page-background);
+}
