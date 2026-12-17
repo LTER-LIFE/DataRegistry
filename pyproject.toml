@@ -48,3 +48,6 @@ dev = [
     "mkdocstrings-python",
     "pymdown-extensions",
 ]
+
+[tool.uv]
+exclude-newer = "5d"
