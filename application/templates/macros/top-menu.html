@@ -1,0 +1,13 @@
+{% macro render_top_menu(download_list_item_count, id, css_classes=None) %}
+<ul id="{{ id }}" class="navbar-nav {{ css_classes }}">
+    <li class="nav-item">
+      <a
+        class="nav-link {% if request.path == url_for('main_bp.download_list') %}active{% endif %}"
+        href="{{ url_for('main_bp.download_list') }}"
+      >
+          {{ _('Download list') }}
+          {% if download_list_item_count > 0 %} ({{ download_list_item_count }}) {% endif %}
+      </a>
+    </li>
+</ul>
+{% endmacro %}
