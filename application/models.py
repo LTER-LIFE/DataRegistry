@@ -1663,3 +1663,41 @@ dataserviceMediaTypeStaging = Table('dataserviceMediaTypeStaging', Base.metadata
 #
 #    pass
 
+
+class ResearchSite(Base):
+    __tablename__ = 'ResearchSite'
+
+    id = Column(Integer, primary_key=True, nullable=False)
+    submitted_at = Column(DateTime, nullable=False)
+    modified_at = Column(DateTime, nullable=False)
+    name = Column(String(255), nullable=False)
+    description = Column(Text, nullable=False)
+    scientific_purpose = Column(Text, nullable=False)
+    funding = Column(Text, nullable=True)
+    networks = relationship("ResearchNetwork", cascade="all, delete-orphan")
+
+    established_at = Column(DateTime, nullable=False)
+    closed_at = Column(DateTime, nullable=True)
+    land_owner = Column(String(255), nullable=True)
+    management = Column(Text, nullable=True)
+    accessibility = Column(Text, nullable=True)
+    operation = Column(Text, nullable=True)
+    study_design = Column(Text, nullable=True)
+
+    has_permanent_power_supply = Column(Boolean, nullable=True)
+    shelter = Column(Text, nullable=True)
+    equipment = Column(Text, nullable=True)
+
+    def __str__(self):
+        return f"Research site {self.name}"
+
+
+class ResearchNetwork(Base):
+    __tablename__ = "ResearchNetwork"
+
+    id = Column(Integer, primary_key=True, nullable=False)
+    name = Column(String(255), nullable=False)
+    research_site_id = Column(Integer, ForeignKey("ResearchSite.id"), nullable=False)
+
+    def __str__(self):
+        return f"Research network {self.name}"

@@ -5,7 +5,7 @@ import shapely
 from shapely.geometry.collection import GeometryCollection
 from shapely.geometry.polygon import Polygon
 
-from application.models import LicenseDocument, Location, Agent, Dataset, Keyword, Catalog, DataTheme
+from application.models import LicenseDocument, Location, Agent, Dataset, Keyword, Catalog, DataTheme, ResearchSite, ResearchNetwork
 from faker import Faker # Used for generating realistic-looking data
 
 # Initialize Faker for generating mock data
@@ -94,6 +94,44 @@ class MockObjects:
         self.db_session.flush()
 
         return dataset
+    
+    def create_mock_research_site(self, id_prefix="test", commit=True):
+        """
+        Creates a single mock Research Site object with dynamic data.
+        :param id_prefix: A prefix to make a research site more recognizable
+        :param commit: commit to database. Defaults to True
+        :return: ResearchSite
+        """
+        research_site = ResearchSite()
+
+        research_site.submitted_at = fake.date_time_between(start_date="-2y", end_date="-1y")
+        research_site.modified_at = fake.date_time_between(start_date="-1y", end_date="now")
+        research_site.name = f"{fake.catch_phrase()} - {id_prefix}"
+        research_site.description = fake.paragraph(nb_sentences=3)
+        research_site.scientific_purpose = fake.paragraph(nb_sentences=1)
+        research_site.funding = fake.paragraph(nb_sentences=1)
+        research_site.networks = [
+            ResearchNetwork(name=fake.catch_phrase()),
+            ResearchNetwork(name=fake.catch_phrase())
+        ]
+
+        research_site.established_at = fake.date_time_between(start_date="-5y", end_date="-4y")
+        research_site.closed_at = fake.date_time_between(start_date="-2y", end_date="-1y")
+        research_site.land_owner = fake.name()
+        research_site.management = fake.paragraph(nb_sentences=2)
+        research_site.accessibility = fake.paragraph(nb_sentences=2)
+        research_site.operation = fake.paragraph(nb_sentences=2)
+        research_site.study_design = fake.paragraph(nb_sentences=2)
+
+        research_site.has_permanent_power_supply = fake.boolean()
+        research_site.shelter = fake.paragraph(nb_sentences=2)
+        research_site.equipment = fake.paragraph(nb_sentences=2)
+
+        if commit:
+            self.db_session.add(research_site)
+            self.db_session.commit()
+
+        return research_site
 
     def generate_datasets(self, number=10, dataset_id_prefix=""):
         """
