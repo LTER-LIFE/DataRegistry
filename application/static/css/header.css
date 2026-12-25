@@ -50,7 +50,15 @@
 
 .top-menu .navbar-nav {
   border-radius: 0 0 0 .8rem;
-  padding-right: 0;
+}
+
+.top-menu .navbar-nav .nav-item:last-child::after {
+  content: '|';
+  color: rgba(0, 0, 0, .25);
+  display: block;
+  position: absolute;
+  top: 10px;
+  right: 2px;
 }
 
 .top-menu-mobile.navbar-nav {
